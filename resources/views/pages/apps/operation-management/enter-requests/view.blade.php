@@ -23,7 +23,7 @@
                            data-bs-toggle="tab"
                            href="#cares_plate_numbers_tab" aria-selected="true" role="tab">
                             <i class="fa-sharp-duotone fa-solid fa-truck-container fa-lg"></i>
-                            <strong>({{$enterRequest->quantity_car}})</strong> Upcoming Cars
+                            <strong>({{$enterRequest->quantity_car}})</strong> {{ __('Upcoming Cars') }}
                         </a>
                     </li>
                     <li class="nav-item" role="presentation">
@@ -32,7 +32,7 @@
                            href="#product_tab" data-kt-initialized="1" aria-selected="false" role="tab"
                            tabindex="-1">
                             <i class="fa-sharp-duotone fa-solid fa-container-storage fa-lg"></i>
-                            <strong>({{number_format($enterRequest->quantity_packages,3)}})</strong> Packages
+                            <strong>({{number_format($enterRequest->quantity_packages,3)}})</strong> {{ __('Packages') }}
                         </a>
                     </li>
                     @if( in_array($enterRequest->status_id,[ \App\Models\EnterRequestStatus::VALIDATION,\App\Models\EnterRequestStatus::AUTHORIZATION,\App\Models\EnterRequestStatus::NEED_REVISION,\App\Models\EnterRequestStatus::APPROVED]))
@@ -43,7 +43,7 @@
                                tabindex="-1">
                                 <i class="fa-sharp-duotone fa-solid fa-ballot-check fa-lg"></i>
                                 <strong>( {{number_format($enterRequest?->WarehouseItems?->count() )}} )</strong>
-                                Manifest Validation
+                                {{ __('Manifest Validation') }}
                             </a>
                         </li>
                     @endif
@@ -52,13 +52,13 @@
                         <a class="nav-link text-active-primary pb-4  active"
                            data-bs-toggle="tab"
                            href="#customer_product_items" aria-selected="true" role="tab">
-                            <i class="fa-sharp-duotone fa-solid fa-sitemap fa-lg"></i> Product Items
+                            <i class="fa-sharp-duotone fa-solid fa-sitemap fa-lg"></i> {{ __('Product Items') }}
                         </a>
                     </li>
                     <li class="nav-item" role="presentation">
                         <a class="nav-link text-active-primary pb-4" data-bs-toggle="tab"
                            href="#customer_outbounds" aria-selected="true" role="tab">
-                            <i class="fa-sharp-duotone fa-solid fa-truck-arrow-right fa-flip-horizontal fa-lg"></i> Outbounds
+                            <i class="fa-sharp-duotone fa-solid fa-truck-arrow-right fa-flip-horizontal fa-lg"></i> {{ __('Outbounds') }}
                         </a>
                     </li>
                 @endif

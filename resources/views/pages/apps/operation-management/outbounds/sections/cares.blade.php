@@ -10,11 +10,11 @@
         @csrf
         <div class="card-header mt-6">
             <div class="card-title flex-column">
-                <h2 class="mb-1"> Cares Plate Numbers</h2>
+                <h2 class="mb-1"> {{ __('Cares Plate Numbers') }}</h2>
             </div>
             <div class="card-toolbar">
                 @if($canEditCars)
-                    <input type="submit" class="btn btn-light-success btn-sm float-end mx-2" value="save"
+                    <input type="submit" class="btn btn-light-success btn-sm float-end mx-2" value="{{ __('save') }}"
                            id="cars-submit" data-car-action="submit">
                 @endif
             </div>
@@ -23,10 +23,10 @@
             <div id="car-errors" class="alert alert-danger d-none" role="alert" aria-live="polite"></div>
             <div class="row px-3">
                 <div class="col-md-4 mb-3">
-                    <label class="fw-semibold fs-6 mb-2 @if($canEditCars) required @endif">Numbers</label>
+                    <label class="fw-semibold fs-6 mb-2 @if($canEditCars) required @endif">{{ __('Numbers') }}</label>
                 </div>
                 <div class="col-md-4 mb-3">
-                    <label class="fw-semibold fs-6 mb-2 ">Seal Numbers</label>
+                    <label class="fw-semibold fs-6 mb-2 ">{{ __('Seal Numbers') }}</label>
                 </div>
             </div>
 
@@ -39,12 +39,12 @@
                         <div class="row px-3">
                             <div class="col-md-4 mb-2">
                                 <input class="form-control form-control-solid-bg form-control-sm"
-                                       placeholder="Number" type="text" name="numbers[]"
+                                       placeholder="{{ __('Number') }}" type="text" name="numbers[]"
                                        @disabled(!$canEditCars)/>
                             </div>
                             <div class="col-md-4 mb-2">
                                 <input class="form-control form-control-solid-bg form-control-sm"
-                                       placeholder="Seal Numbers" type="text" name="seal_numbers[]"
+                                       placeholder="{{ __('Seal Numbers') }}" type="text" name="seal_numbers[]"
                                        @disabled(!$canEditCars)/>
                             </div>
 
@@ -105,7 +105,7 @@
                                     }).appendTo(summary);
                                 }
                             });
-                            toastr.error('Oops,there were an errors...');
+                            toastr.error(@js(__('Oops,there were an errors...')));
                         } else {
                             toastr.success(data.message);
                             location.reload(true);

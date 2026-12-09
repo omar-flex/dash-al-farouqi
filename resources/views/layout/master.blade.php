@@ -9,7 +9,7 @@
     <meta name="description" content=""/>
     <meta name="keywords" content=""/>
     <meta name="viewport" content="width=device-width, initial-scale=1"/>
-    <meta property="og:locale" content="en_US"/>
+    <meta property="og:locale" content="{{ app()->isLocale('ar') ? 'ar_JO' : 'en_US' }}"/>
     <meta property="og:type" content="article"/>
     <meta property="og:title" content=""/>
     <link rel="canonical" href="{{ url()->current() }}"/>
@@ -30,6 +30,22 @@
             width: 100%;
         }
     </style>
+    @if(isRtlDirection())
+        <style>
+            /* Arabic text falls back from Inter to IBM Plex Sans Arabic; Latin text and digits keep Inter. */
+            :root {
+                --bs-font-sans-serif: Inter, "IBM Plex Sans Arabic", Helvetica, sans-serif;
+            }
+            body {
+                font-family: Inter, "IBM Plex Sans Arabic", Helvetica, sans-serif;
+            }
+            /* The phone input renders its own LTR layout. */
+            .iti input[type="tel"] {
+                direction: ltr;
+                text-align: right;
+            }
+        </style>
+    @endif
     <!--end::Global Stylesheets Bundle-->
 
     <!--begin::Vendor Stylesheets(used by this page)-->
@@ -71,6 +87,8 @@
 @endforeach
 <!--end::Vendors Javascript-->
 
+@include('partials/_i18n-scripts')
+
 <!--begin::Custom Javascript(optional)-->
 @foreach(getCustomJs() as $path)
     {!! sprintf('<script src="%s"></script>', asset($path)) !!}
@@ -96,7 +114,7 @@
                 icon = 'success';
             }
             if (typeof confirmButtonText === 'undefined') {
-                confirmButtonText = 'Ok, got it!';
+                confirmButtonText = @js(__('Ok, got it!'));
             }
             Swal.fire({
                 text: message,
@@ -115,18 +133,18 @@
             e.preventDefault();
 
             Swal.fire({
-                title: 'Run inventory audit?',
-                text: 'This is a read-only check. It will not change stock quantities.',
+                title: @js(__('Run inventory audit?')),
+                text: @js(__('This is a read-only check. It will not change stock quantities.')),
                 icon: 'info',
                 showCancelButton: true,
-                confirmButtonText: 'Yes, proceed',
-                cancelButtonText: 'Cancel',
+                confirmButtonText: @js(__('Yes, proceed')),
+                cancelButtonText: @js(__('Cancel')),
                 reverseButtons: true
             }).then((result) => {
                 if (result.isConfirmed) {
                     Swal.fire({
-                        title: 'Auditing...',
-                        text: 'Please wait while inventory records are checked.',
+                        title: @js(__('Auditing...')),
+                        text: @js(__('Please wait while inventory records are checked.')),
                         allowOutsideClick: false,
                         didOpen: () => {
                             Swal.showLoading();
@@ -142,17 +160,17 @@
                         success: function (response) {
                             Swal.fire({
                                 icon: 'success',
-                                title: 'Audit complete',
+                                title: @js(__('Audit complete')),
                                 text: response.message,
-                                confirmButtonText: 'OK'
+                                confirmButtonText: @js(__('OK'))
                             });
                         },
                         error: function (xhr) {
                             Swal.fire({
                                 icon: 'error',
-                                title: 'Error!',
-                                text: 'Something went wrong while running the read-only audit.',
-                                confirmButtonText: 'OK'
+                                title: @js(__('Error!')),
+                                text: @js(__('Something went wrong while running the read-only audit.')),
+                                confirmButtonText: @js(__('OK'))
                             });
                             console.error(xhr.responseText);
                         }

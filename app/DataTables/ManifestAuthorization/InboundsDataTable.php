@@ -33,7 +33,7 @@ class InboundsDataTable extends DataTable
                    </div> </div>';
             })
             ->editColumn('created_at', function (EnterRequest $model) {
-                return $model->created_at->format('d M Y, h:i a');
+                return $model->created_at->translatedFormat('d M Y, h:i a');
             })
             ->editColumn('bound_number', content: function (EnterRequest $model) {
                 return '<a href="' . route('operation-management.enter_requests.show', $model->id) . '">' . $model->bound_number . '</a>';
@@ -43,7 +43,7 @@ class InboundsDataTable extends DataTable
             })
             ->editColumn('status_name', content: function (EnterRequest $model) {
                 $class = app(GetThemeType::class)->handle('bg-light-? text-?', $model->status_name);
-                return '<div class="badge ' . $class . ' fw-bold">' . $model->status_name . '</div>';
+                return '<div class="badge ' . $class . ' fw-bold">' . e(__($model->status_name)) . '</div>';
             })->addColumn('action', function (EnterRequest $model) {
                 $resource = 'enter_requests';
                 $name = $model->bound_number;
@@ -92,11 +92,12 @@ class InboundsDataTable extends DataTable
     {
         return [
             Column::make('DT_RowIndex')->name('id')->title('#')->addClass('text-center'),
-            Column::make('bound_number')->title('Manifest Number')->addClass('text-center text-dark'),
-            Column::make('customer_name')->name('customers.name')->title('Customer Name')->addClass('text-center'),
-            Column::make('status_name')->title('Stage')->name('enter_request_statuses.name')->addClass('text-center'),
-            Column::make('created_at')->title('Created At')->addClass('text-nowrap'),
+            Column::make('bound_number')->title(__('Manifest Number'))->addClass('text-center text-dark'),
+            Column::make('customer_name')->name('customers.name')->title(__('Customer Name'))->addClass('text-center'),
+            Column::make('status_name')->title(__('Stage'))->name('enter_request_statuses.name')->addClass('text-center'),
+            Column::make('created_at')->title(__('Created At'))->addClass('text-nowrap'),
             Column::computed('action')
+                ->title(__('Action'))
                 ->addClass('text-center text-nowrap')
                 ->exportable(false)
                 ->printable(false)

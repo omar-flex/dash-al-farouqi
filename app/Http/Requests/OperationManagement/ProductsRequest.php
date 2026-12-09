@@ -54,13 +54,13 @@ class ProductsRequest extends FormRequest
 
             foreach (['barcodes', 'unit_measures', 'quantities', 'locations'] as $field) {
                 if (count($this->input($field, [])) !== $expected) {
-                    $validator->errors()->add($field, 'All inbound product rows must have aligned fields.');
+                    $validator->errors()->add($field, __('All inbound product rows must have aligned fields.'));
                 }
             }
 
             $itemIds = array_values(array_filter($this->input('items_id', [])));
             if (count($itemIds) !== count(array_unique($itemIds))) {
-                $validator->errors()->add('items_id', 'The same warehouse item cannot appear more than once.');
+                $validator->errors()->add('items_id', __('The same warehouse item cannot appear more than once.'));
             }
         });
     }
@@ -68,11 +68,11 @@ class ProductsRequest extends FormRequest
     public function messages(): array
     {
         return [
-            'unit_measures.*.required' => 'field is required.',
-            'barcodes.*.required' => 'field is required.',
-            'products.*.required' => 'field is required.',
-            'quantities.*.required' => 'required.',
-            'locations.*.required' => 'field is required.',
+            'unit_measures.*.required' => __('field is required.'),
+            'barcodes.*.required' => __('field is required.'),
+            'products.*.required' => __('field is required.'),
+            'quantities.*.required' => __('required.'),
+            'locations.*.required' => __('field is required.'),
         ];
     }
 }

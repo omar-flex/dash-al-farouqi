@@ -1,7 +1,7 @@
 <x-default-layout>
 
     @section('title')
-        Dashboard
+        {{ __('Dashboard') }}
     @endsection
 
     @section('breadcrumbs')
@@ -62,7 +62,7 @@
                             <a href="{{route('operation-management.enter_requests.index')}}">
                                 <div class="d-flex align-items-center">
                                     <div class="">
-                                        <p class="mb-1 fs-4 fw-bold text-dark">Total Manifest Inbounds</p>
+                                        <p class="mb-1 fs-4 fw-bold text-dark">{{ __('Total Manifest Inbounds') }}</p>
                                         <h4 class="mb-0">{{$enterRequestCount}}</h4>
                                     </div>
                                     <div class="ms-auto widget-icon bg-primary text-white">
@@ -79,7 +79,7 @@
                             <a href="{{route('operation-management.outbounds.index')}}">
                                 <div class="d-flex align-items-center">
                                     <div class="">
-                                        <p class="mb-1 fs-4 fw-bold text-dark">Total Outbound Requests</p>
+                                        <p class="mb-1 fs-4 fw-bold text-dark">{{ __('Total Outbound Requests') }}</p>
                                         <h4 class="mb-0">{{$enterRequestCount}}</h4>
                                     </div>
                                     <div class="ms-auto widget-icon bg-warning text-white">

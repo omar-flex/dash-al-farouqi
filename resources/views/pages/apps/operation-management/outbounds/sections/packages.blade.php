@@ -19,13 +19,13 @@
         @csrf
         <div class="card-header mt-6">
             <div class="card-title flex-column">
-                <h2 class="mb-1"> Product item with Locations</h2>
+                <h2 class="mb-1"> {{ __('Product item with Locations') }}</h2>
             </div>
             <div class="card-toolbar">
                 @if(!$disabled)
-                    <input type="submit" class="btn btn-light-success btn-sm float-end mx-2" value="save"
+                    <input type="submit" class="btn btn-light-success btn-sm float-end mx-2" value="{{ __('save') }}"
                            id="products-submit" data-product-action="submit">
-                    <input type="submit" class="btn btn-light-warning btn-sm float-end" value="Save as Draft"
+                    <input type="submit" class="btn btn-light-warning btn-sm float-end" value="{{ __('Save as Draft') }}"
                            id="products-draft" data-product-action="draft">
                 @endif
             </div>
@@ -34,35 +34,35 @@
             <div id="product-errors" class="alert alert-danger d-none" role="alert" aria-live="polite"></div>
             <div class="row px-3">
                 <div class="col-3 mb-3">
-                    <label class="fw-semibold fs-7 mb-3  @if(!$disabled) required @endif" title="Product">
-                        Product </label>
+                    <label class="fw-semibold fs-7 mb-3  @if(!$disabled) required @endif" title="{{ __('Product') }}">
+                        {{ __('Product') }} </label>
                 </div>
                 <div class="col-1 mb-3">
                     <label class="fw-semibold fs-7 mb-2  @if(!$disabled) required @endif"
-                           title="Quantity">Quantity</label>
+                           title="{{ __('Quantity') }}">{{ __('Quantity') }}</label>
                 </div>
                 <div class="col-1 mb-3">
                     <label class="fw-semibold fs-7 mb-2"
-                           title="Quantity">Other Qty</label>
+                           title="{{ __('Quantity') }}">{{ __('Other Qty') }}</label>
                 </div>
                 <div class="col mb-3">
-                    <label class="fw-semibold fs-7 mb-2" title="Lot number"> Barcode </label>
+                    <label class="fw-semibold fs-7 mb-2" title="{{ __('Lot number') }}"> {{ __('Barcode') }} </label>
                 </div>
                 <div class="col mb-3">
-                    <label class="fw-semibold fs-7 mb-2" title="Batch Number"> BN </label>
+                    <label class="fw-semibold fs-7 mb-2" title="{{ __('Batch Number') }}"> BN </label>
                 </div>
                 <div class="col mb-3">
-                    <label class="fw-semibold fs-7 mb-2" title="Unit Measures"> UoM</label>
+                    <label class="fw-semibold fs-7 mb-2" title="{{ __('Unit Measures') }}"> {{ __('UoM') }}</label>
                 </div>
                 <div class="col-md-2 mb-3">
-                    <label class="fw-semibold fs-7 mb-2 " title="Location">Location</label>
+                    <label class="fw-semibold fs-7 mb-2 " title="{{ __('Location') }}">{{ __('Location') }}</label>
                 </div>
                 <div class="col-md-2 mb-3">
-                    <label class="fw-semibold fs-7 mb-2 " title="Car">Car</label>
+                    <label class="fw-semibold fs-7 mb-2 " title="{{ __('Car') }}">{{ __('Car') }}</label>
                 </div>
                 @if(!$disabled)
                     <div class="col mb-3">
-                        <label class="fw-semibold fs-7 mb-2" title="Remove">Remove</label>
+                        <label class="fw-semibold fs-7 mb-2" title="{{ __('Remove') }}">{{ __('Remove') }}</label>
                     </div>
                 @endif
             </div>
@@ -71,7 +71,7 @@
                 <div class="form-group mt-3 text-end px-3">
                     <button type="button" data-repeater-products-create class="btn btn-sm btn-light-primary">
                         <i class="ki-duotone ki-plus fs-2"></i>
-                        Add Line
+                        {{ __('ui.add_item_line') }}
                     </button>
                 </div>
             @endif
@@ -173,7 +173,7 @@
                     }).appendTo(summary);
                 }
             });
-            toastr.error('Please correct the highlighted inventory lines.');
+            toastr.error(@js(__('Please correct the highlighted inventory lines.')));
         }
 
         function setProductButtonsDisabled(disabled) {
@@ -210,7 +210,7 @@
                         showValidationErrors(xhr.responseJSON?.errors);
                         return;
                     }
-                    toastr.error(xhr.responseJSON?.message || xhr.responseJSON?.exception || `${xhr.status}: Request failed`);
+                    toastr.error(xhr.responseJSON?.message || xhr.responseJSON?.exception || (xhr.status + ': ' + @js(__('Request failed'))));
                 }
             });
         }
@@ -270,20 +270,22 @@
                 const productQuantity = sumQuantities();
                 if (Math.abs(productQuantity - outboundPackageQuantity) > 0.0005) {
                     showValidationErrors({
-                        items: [`Product quantity (${productQuantity}) must equal package count (${outboundPackageQuantity}).`],
+                        items: [@js(__('Product quantity (:quantity) must equal package count (:packages).'))
+                            .replace(':quantity', productQuantity)
+                            .replace(':packages', outboundPackageQuantity)],
                     });
                     setProductButtonsDisabled(false);
                     return;
                 }
 
                 Swal.fire({
-                    title: 'Submit inventory release?',
-                    text: 'The inventory lines will be sent to manifest validation.',
+                    title: @js(__('Submit inventory release?')),
+                    text: @js(__('The inventory lines will be sent to manifest validation.')),
                     icon: 'warning',
                     showCancelButton: true,
                     confirmButtonColor: '#3085d6',
                     cancelButtonColor: '#d33',
-                    confirmButtonText: 'Yes, submit'
+                    confirmButtonText: @js(__('Yes, submit'))
                 }).then(function (result) {
                     if (result.isConfirmed) {
                         submitProductForm(action);

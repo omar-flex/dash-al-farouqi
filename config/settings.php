@@ -41,6 +41,10 @@ return [
         'fonts' => [
             'https://fonts.googleapis.com/css?family=Inter:300,400,500,600,700',
         ],
+        // Extra fonts loaded only for right-to-left languages (Arabic).
+        'fonts_rtl' => [
+            'https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@300;400;500;600;700&display=swap',
+        ],
         'global' => [
             'css' => [
                 'assets/plugins/global/plugins.bundle.css',

@@ -14,7 +14,7 @@
                     {!! getIcon('magnifier', 'fs-3 position-absolute ms-5') !!}
                     <input type="text" data-kt-user-table-filter="search"
                            class="form-control form-control-solid w-250px ps-13"
-                           placeholder="Search {{$payload->sub_title}}"
+                           placeholder="{{ __('Search :name', ['name' => $payload->sub_title]) }}"
                            id="mySearchInput"/>
                 </div>
             </div>
@@ -23,7 +23,7 @@
                     @can('add_'.$payload->resource)
                         <a class="btn btn-light-primary btn-sm" id="add">
                             {!! getIcon('plus', 'fs-2', '', 'i') !!}
-                            Add {{$payload->sub_title}}
+                            {{ __('Add :name', ['name' => $payload->sub_title]) }}
                         </a>
                     @endcan
                 </div>
@@ -42,10 +42,10 @@
         {{ $dataTable->scripts() }}
         <script>
             @can('add_'.$payload->resource)
-            addModal('add', '{{ route($payload->resource.'.create')}}', 'Add {{$payload->title}}', '{{$payload->formId}}', '{{$payload->tableId}}');
+            addModal('add', '{{ route($payload->resource.'.create')}}', @js(__('Add :name', ['name' => $payload->title])), '{{$payload->formId}}', '{{$payload->tableId}}');
             @endcan
             @can('edit_'.$payload->resource)
-            editModal('edit_btn', '{{$payload->resource}}', 'Edit {{$payload->title}}', '{{$payload->formId}}', '{{$payload->tableId}}')
+            editModal('edit_btn', '{{$payload->resource}}', @js(__('Edit :name', ['name' => $payload->title])), '{{$payload->formId}}', '{{$payload->tableId}}')
             @endcan
             @can('delete_'.$payload->resource)
             remove('remove_btn', '{{$payload->resource}}', '{{$payload->tableId}}', '{{ csrf_token() }}')

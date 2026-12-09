@@ -33,7 +33,7 @@ class WarehousesDataTable extends DataTable
             })
             ->editColumn('is_active', function (Warehouse $model) {
                 $class = $model->is_active ? 'badge-light-primary' : 'badge-light-danger';
-                return sprintf('<div class="badge  ' . $class . ' fw-bold">%s</div>', $model->is_active ? 'Active' : 'Inactive');
+                return sprintf('<div class="badge  ' . $class . ' fw-bold">%s</div>', e($model->is_active ? __('Active') : __('Inactive')));
             })->addColumn('total_capacity', function (Warehouse $model) {
                 $locations_ids = $model->Locations()->pluck('id')->toArray();
                 $total_capacity = LocationLine::whereIn('location_id', $locations_ids)->sum('capacity');
@@ -79,12 +79,13 @@ class WarehousesDataTable extends DataTable
     {
         return [
             Column::make('DT_RowIndex')->name('id')->title('#')->addClass('text-center'),
-            Column::make('name'),
-            Column::make('code'),
-            Column::make('locations_count')->searchable(false)->orderable(false)->addClass('text-center'),
-            Column::make('total_capacity')->searchable(false)->orderable(false)->addClass('text-center'),
+            Column::make('name')->title(__('Name')),
+            Column::make('code')->title(__('Code')),
+            Column::make('locations_count')->title(__('Locations Count'))->searchable(false)->orderable(false)->addClass('text-center'),
+            Column::make('total_capacity')->title(__('Total Capacity'))->searchable(false)->orderable(false)->addClass('text-center'),
             //Column::make('is_active')->title('Status')->addClass('text-center'),
             Column::computed('action')
+                ->title(__('Action'))
                 ->addClass('text-end text-nowrap')
                 ->exportable(false)
                 ->printable(false)

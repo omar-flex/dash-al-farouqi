@@ -59,11 +59,11 @@ final class WarehouseReportColumns
     public static function groups(): array
     {
         return [
-            'item' => 'Item details',
-            'quantities' => 'Quantities',
-            'values' => 'Values & weights',
-            'dates' => 'Dates',
-            'customs' => 'Customs declaration',
+            'item' => __('Item details'),
+            'quantities' => __('Quantities'),
+            'values' => __('Values & weights'),
+            'dates' => __('Dates'),
+            'customs' => __('Customs declaration'),
         ];
     }
 

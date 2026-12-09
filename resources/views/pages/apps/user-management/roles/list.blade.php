@@ -1,7 +1,7 @@
 <x-default-layout>
 
     @section('title')
-        Roles
+        {{ __('Roles') }}
     @endsection
 
     @section('breadcrumbs')

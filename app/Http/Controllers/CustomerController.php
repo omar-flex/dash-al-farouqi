@@ -24,8 +24,8 @@ class CustomerController extends Controller
             abort(403);
 
         $payload = (object)[
-            'title' => 'Customers',
-            'sub_title' => 'Customer',
+            'title' => __('Customers'),
+            'sub_title' => __('Customer'),
             'tableId' => 'customers-table',
             'formId' => $this->formId,
             'resource' => $this->resource,
@@ -67,7 +67,7 @@ class CustomerController extends Controller
         if (request('enter_request'))
             return Customer::get(['id', 'name']);
 
-        return response()->json(['message' => 'Stored Successfully', 'status' => 200]);
+        return response()->json(['message' => __('Stored Successfully'), 'status' => 200]);
 
     }
 
@@ -103,7 +103,7 @@ class CustomerController extends Controller
 
         $customer->update($data);
 
-        return response()->json(['message' => 'Updated Successfully', 'status' => 200]);
+        return response()->json(['message' => __('Updated Successfully'), 'status' => 200]);
     }
 
     public function destroy(Customer $customer)
@@ -113,7 +113,7 @@ class CustomerController extends Controller
 
         if (($customer->Inbounds->count() + $customer->Outbounds->count()) > 0)
             return response()->json([
-                'exception' => 'Cannot Delete This Customer'
+                'exception' => __('Cannot Delete This Customer')
             ], 500);
         else
             $customer->delete();

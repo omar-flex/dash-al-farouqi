@@ -70,11 +70,11 @@ class ProductsDataTable extends DataTable
     {
         return [
             Column::make('DT_RowIndex')->name('id')->title('#')->addClass('text-center'),
-            Column::make('name')->addClass('text-center')->name('name'),
-            Column::make('barcode')->addClass('text-center')->name('name'),
-            Column::make('unit_measure')->addClass('text-center')->name('name'),
-            Column::make('items_count')->searchable(false)->orderable(false)->addClass('text-center')->title('WH Items'),
-            Column::computed('action')
+            Column::make('name')->addClass('text-center')->name('name')->title(__('Name')),
+            Column::make('barcode')->addClass('text-center')->name('name')->title(__('Barcode')),
+            Column::make('unit_measure')->addClass('text-center')->name('name')->title(__('Unit Measure')),
+            Column::make('items_count')->searchable(false)->orderable(false)->addClass('text-center')->title(__('WH Items')),
+            Column::computed('action', __('Action'))
                 ->addClass('text-center text-nowrap')
                 ->exportable(false)
                 ->printable(false)

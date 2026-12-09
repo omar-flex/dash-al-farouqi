@@ -24,14 +24,19 @@ class KTBootstrap
 
     // Init layout html attributes and classes
 
-    public static function initThemeDirection()
+    public static function initThemeDirection(?string $direction = null)
     {
-        setDirection(config('settings.KT_THEME_DIRECTION'));
+        setDirection($direction ?? config('settings.KT_THEME_DIRECTION'));
 
         if (isRtlDirection()) {
             addHtmlAttribute('html', 'direction', 'rtl');
             addHtmlAttribute('html', 'dir', 'rtl');
             addHtmlAttribute('html', 'style', 'direction: rtl');
+        } else {
+            // Clear attributes a previous call may have set (the theme keeps them in static state).
+            theme()->removeHtmlAttribute('html', 'direction');
+            theme()->removeHtmlAttribute('html', 'dir');
+            theme()->removeHtmlAttribute('html', 'style');
         }
     }
 

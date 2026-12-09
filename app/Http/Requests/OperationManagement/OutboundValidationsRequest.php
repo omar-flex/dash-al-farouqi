@@ -30,10 +30,10 @@ class OutboundValidationsRequest extends FormRequest
     public function messages(): array
     {
         return [
-            'items_id.*.required' => 'field is required.',
-            'custom_values.*.required' => 'field is required.',
-            'gross_weights.*.required' => 'field is required.',
-            'net_weights.*.required' => 'field is required.',
+            'items_id.*.required' => __('field is required.'),
+            'custom_values.*.required' => __('field is required.'),
+            'gross_weights.*.required' => __('field is required.'),
+            'net_weights.*.required' => __('field is required.'),
         ];
     }
 }

@@ -8,11 +8,11 @@
 
         <div class="card-header mt-6">
             <div class="card-title flex-column">
-                <h2 class="mb-1"> Cares Plate Numbers</h2>
+                <h2 class="mb-1"> {{ __('Cares Plate Numbers') }}</h2>
             </div>
             <div class="card-toolbar">
                 @if(!$is_cars)
-                    <input type="submit" class="btn btn-light-success btn-sm float-end mx-2" value="save"
+                    <input type="submit" class="btn btn-light-success btn-sm float-end mx-2" value="{{ __('save') }}"
                            id="btn-submit">
                 @endif
             </div>
@@ -20,16 +20,16 @@
         <div class="card-body p-9 pt-4">
             <div class="row px-3">
                 <div class="col-md-4 mb-3">
-                    <label class="fw-semibold fs-6 mb-2  @if(!$is_cars) required @endif">Numbers</label>
+                    <label class="fw-semibold fs-6 mb-2  @if(!$is_cars) required @endif">{{ __('Numbers') }}</label>
                 </div>
                 <div class="col-md-4 mb-3">
-                    <label class="fw-semibold fs-6 mb-2 @if(!$is_cars) required @endif">Seal Numbers</label>
+                    <label class="fw-semibold fs-6 mb-2 @if(!$is_cars) required @endif">{{ __('Seal Numbers') }}</label>
                 </div>
                 <div class="col-md-2 mb-3">
-                    <label class="fw-semibold fs-6 mb-2 @if(!$is_cars) required @endif"> Status </label>
+                    <label class="fw-semibold fs-6 mb-2 @if(!$is_cars) required @endif"> {{ __('Status') }} </label>
                 </div>
                 <div class="col-md-2 mb-3">
-                    <label class="fw-semibold fs-6 mb-2 @if(!$is_cars) required @endif"> Tracking Device </label>
+                    <label class="fw-semibold fs-6 mb-2 @if(!$is_cars) required @endif"> {{ __('Tracking Device') }} </label>
                 </div>
 
             </div>
@@ -43,26 +43,26 @@
                         <div class="row px-3">
                             <div class="col-md-4 mb-2">
                                 <input class="form-control form-control-solid-bg form-control-sm"
-                                       placeholder="Number" type="text" name="numbers[]"/>
+                                       placeholder="{{ __('Number') }}" type="text" name="numbers[]"/>
                             </div>
                             <div class="col-md-4 mb-2">
                                 <input class="form-control form-control-solid-bg form-control-sm"
-                                       placeholder="Seal Numbers" type="text" name="seal_numbers[]"/>
+                                       placeholder="{{ __('Seal Numbers') }}" type="text" name="seal_numbers[]"/>
                             </div>
                             <div class="col-md-2 mb-2">
                                 <select name="statuses[]"
                                         class="form-select form-select-solid form-select-sm mb-2 statuses"
-                                        data-control="select2" data-placeholder="Select an Status">
-                                    <option value="1">Valid</option>
-                                    <option value="0">Invalid</option>
+                                        data-control="select2" data-placeholder="{{ __('Select an Status') }}">
+                                    <option value="1">{{ __('Valid') }}</option>
+                                    <option value="0">{{ __('Invalid') }}</option>
                                 </select>
                             </div>
                             <div class="col-md-2 mb-2">
                                 <select name="tracking_devices[]"
                                         class="form-select form-select-solid form-select-sm mb-2 tracking_devices"
-                                        data-control="select2" data-placeholder="Select an Tracking Device">
-                                    <option value="0">False</option>
-                                    <option value="1">True</option>
+                                        data-control="select2" data-placeholder="{{ __('Select an Tracking Device') }}">
+                                    <option value="0">{{ __('False') }}</option>
+                                    <option value="1">{{ __('True') }}</option>
                                 </select>
                             </div>
                         </div>
@@ -113,7 +113,7 @@
                                     }
                                 }
                             });
-                            toastr.error('Oops,there were an errors...');
+                            toastr.error(@js(__('Oops,there were an errors...')));
                         } else {
                             toastr.success(data.message);
                             location.reload(true);

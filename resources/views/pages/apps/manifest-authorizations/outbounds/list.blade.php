@@ -14,7 +14,7 @@
                     {!! getIcon('magnifier', 'fs-3 position-absolute ms-5') !!}
                     <input type="text" data-kt-user-table-filter="search"
                            class="form-control form-control-solid w-250px ps-13"
-                           placeholder="Search {{$payload->sub_title}}"
+                           placeholder="{{ __('Search :name', ['name' => $payload->sub_title]) }}"
                            id="mySearchInput"/>
                 </div>
             </div>
@@ -22,7 +22,7 @@
                 <div class="d-flex justify-content-end gap-3 w-100" data-kt-user-table-toolbar="base">
                     <div class="w-25">
                         <select class="form-select form-select-solid form-select-sm mb-2 " id="customer_filter"
-                                data-control="select2" data-placeholder="Select an Customer" data-allow-clear="true">
+                                data-control="select2" data-placeholder="{{ __('Select an Customer') }}" data-allow-clear="true">
                             <option></option>
                             @foreach($payload->customers as $customer)
                                 <option value="{{$customer->id}}">{{$customer->name}}</option>
@@ -53,7 +53,7 @@
                     method: 'get',
                     success: function (data) {
                         $('#modal-body').html(data);
-                        $('#modal-title').html('{{$payload->sub_title}}');
+                        $('#modal-title').html(@js($payload->sub_title));
                         $('#modal').modal('show');
                     }
                 });

@@ -1,7 +1,7 @@
 <x-default-layout>
 
     @section('title')
-        Users
+        {{ __('Users') }}
     @endsection
 
     @section('breadcrumbs')
@@ -17,7 +17,7 @@
                 <div class="d-flex align-items-center position-relative my-1">
                     {!! getIcon('magnifier', 'fs-3 position-absolute ms-5') !!}
                     <input type="text" data-kt-user-table-filter="search"
-                           class="form-control form-control-solid w-250px ps-13" placeholder="Search user"
+                           class="form-control form-control-solid w-250px ps-13" placeholder="{{ __('Search user') }}"
                            id="mySearchInput"/>
                 </div>
                 <!--end::Search-->
@@ -30,7 +30,7 @@
                 <div class="d-flex justify-content-end">
                     <button type="button" class="btn btn-light-primary" id="add_user">
                         {!! getIcon('plus', 'fs-2', '', 'i') !!}
-                        Add User
+                        {{ __('Add User') }}
                     </button>
                 </div>
 
@@ -56,8 +56,8 @@
             document.getElementById('mySearchInput').addEventListener('keyup', function () {
                 window.LaravelDataTables['users-table'].search(this.value).draw();
             });
-            addModal('add_user', '{{ route('user-management.users.create') }}', 'Add User', 'UserForm', 'users-table');
-            editModal('edit_btn', 'user-management/users', 'Edit User', 'UserForm', 'users-table')
+            addModal('add_user', '{{ route('user-management.users.create') }}', @js(__('Add User')), 'UserForm', 'users-table');
+            editModal('edit_btn', 'user-management/users', @js(__('Edit User')), 'UserForm', 'users-table')
             remove('remove_btn', 'user-management/users', 'users-table', '{{ csrf_token() }}')
         </script>
     @endpush

@@ -23,24 +23,24 @@
             <div class="col mb-2">
                 <input type="number" step="any" min="0" class="form-control form-control-sm"
                        disabled
-                       placeholder="Customs Tariff Code" value="{{$item?->warehouseItem?->custom_tariff_code}}"
+                       placeholder="{{ __('Customs Tariff Code') }}" value="{{$item?->warehouseItem?->custom_tariff_code}}"
                        title="{{$item?->warehouseItem?->custom_tariff_code}}"
                        @if($disabled) disabled @endif/>
             </div>
             <div class="col mb-2">
                 <input type="number" step="any" min="0" class="form-control form-control-sm" name="custom_values[]"
-                       placeholder="Fixed Cost" value="{{$item?->custom_value}}" title="{{$item?->custom_value}}"
+                       placeholder="{{ __('Fixed Cost') }}" value="{{$item?->custom_value}}" title="{{$item?->custom_value}}"
                        @if($disabled) disabled @endif/>
             </div>
             <div class="col mb-2">
                 <input type="number" step="any" min="0" class="form-control form-control-sm" name="gross_weights[]"
-                       placeholder="Gross Weight" value="{{$item?->gross_weight}}" title="{{$item?->gross_weight}}"
+                       placeholder="{{ __('Gross Weight') }}" value="{{$item?->gross_weight}}" title="{{$item?->gross_weight}}"
                        @if($disabled) disabled @endif/>
             </div>
 
             <div class="col mb-2">
                 <input type="number" step="any" min="0" class="form-control form-control-sm" name="net_weights[]"
-                       placeholder="Net Weight" value="{{$item?->net_weight}}" title="{{$item?->net_weight}}"
+                       placeholder="{{ __('Net Weight') }}" value="{{$item?->net_weight}}" title="{{$item?->net_weight}}"
                        @if($disabled) disabled @endif/>
             </div>
         </div>

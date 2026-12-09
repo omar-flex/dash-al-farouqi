@@ -47,7 +47,7 @@ class UserManagementController extends Controller
         $role = Role::findById($request->role_id);
         $user->assignRole($role->name);
 
-        return response()->json(['message' => 'Added Successfully', 'status' => 200]);
+        return response()->json(['message' => __('Added Successfully'), 'status' => 200]);
     }
 
     /**
@@ -98,7 +98,7 @@ class UserManagementController extends Controller
         $role = Role::findById($request->role_id);
         $user->syncRoles($role->name);
 
-        return response()->json(['message' => 'Update Successfully', 'status' => 200]);
+        return response()->json(['message' => __('Update Successfully'), 'status' => 200]);
 
     }
 

@@ -41,7 +41,7 @@ class AuthenticatedSessionController extends Controller
             'last_login_ip' => $request->getClientIp()
         ]);
 
-        return response()->json(['message' => 'Login Successfully', 'status' => 200]);
+        return response()->json(['message' => __('Login Successfully'), 'status' => 200]);
 
     }
 

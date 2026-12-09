@@ -28,8 +28,8 @@ use Illuminate\Validation\ValidationException;
     public function index(OutboundsDataTable $dataTable)
     {
         $payload = (object) [
-            'title' => 'Manifest Authorizations Outbounds',
-            'sub_title' => 'Manifest Authorization Outbound',
+            'title' => __('Manifest Authorizations Outbounds'),
+            'sub_title' => __('Manifest Authorization Outbound'),
             'tableId' => 'manifest_authorizations_outbounds_table',
             'formId' => $this->formId,
             'resource' => $this->resource,
@@ -42,7 +42,7 @@ use Illuminate\Validation\ValidationException;
     public function edit(Outbound $outbound)
     {
         $payload = (object) [
-            'title' => 'Manifest Authorizations Outbound',
+            'title' => __('Manifest Authorizations Outbound'),
             'formId' => $this->formId,
             'resource' => $this->resource,
             'tableId' => 'manifest_authorizations_outbounds_table',
@@ -69,7 +69,7 @@ use Illuminate\Validation\ValidationException;
 
             if ((int) $lockedOutbound->status_id !== OutboundStatus::AUTHORIZATION) {
                 throw ValidationException::withMessages([
-                    'outbound' => 'Only an outbound awaiting manifest authorization can be changed here.',
+                    'outbound' => __('Only an outbound awaiting manifest authorization can be changed here.'),
                 ]);
             }
 
@@ -90,6 +90,6 @@ use Illuminate\Validation\ValidationException;
             Storage::disk('public')->delete($paths);
         }
 
-        return response()->json(['message' => 'Modified successfully', 'status' => 200]);
+        return response()->json(['message' => __('Modified successfully'), 'status' => 200]);
     }
 }

@@ -37,7 +37,7 @@ class RoleModal extends Component
         // Get the role by name.
         $role = Role::where('name', $role_name)->first();
         if (is_null($role)) {
-            $this->dispatch('error', 'The selected role [' . $role_name . '] is not found');
+            $this->dispatch('error', __('The selected role [:name] is not found', ['name' => $role_name]));
             return;
         }
 
@@ -87,7 +87,7 @@ class RoleModal extends Component
         $this->role->syncPermissions($this->checked_permissions);
 
         // Emit a success event with a message indicating that the permissions have been updated.
-        $this->dispatch('success', 'Permissions for ' . ucwords($this->role->name) . ' role updated');
+        $this->dispatch('success', __('Permissions for :role role updated', ['role' => ucwords($this->role->name)]));
     }
 
     // This function checks all of the permissions.

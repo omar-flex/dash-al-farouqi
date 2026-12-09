@@ -42,11 +42,11 @@ class AddUserModal extends Component
         $roles = Role::all();
 
         $roles_description = [
-            'administrator' => 'Best for business owners and company administrators',
-            'developer' => 'Best for developers or people primarily using the API',
-            'analyst' => 'Best for people who need full access to analytics data, but don\'t need to update business settings',
-            'support' => 'Best for employees who regularly refund payments and respond to disputes',
-            'trial' => 'Best for people who need to preview content data, but don\'t need to make any updates',
+            'administrator' => __('Best for business owners and company administrators'),
+            'developer' => __('Best for developers or people primarily using the API'),
+            'analyst' => __("Best for people who need full access to analytics data, but don't need to update business settings"),
+            'support' => __('Best for employees who regularly refund payments and respond to disputes'),
+            'trial' => __("Best for people who need to preview content data, but don't need to make any updates"),
         ];
 
         foreach ($roles as $i => $role) {
@@ -114,7 +114,7 @@ class AddUserModal extends Component
     {
         // Prevent deletion of current user
         if ($id == Auth::id()) {
-            $this->dispatch('error', 'User cannot be deleted');
+            $this->dispatch('error', __('User cannot be deleted'));
             return;
         }
 
@@ -122,7 +122,7 @@ class AddUserModal extends Component
         User::destroy($id);
 
         // Emit a success event with a message
-        $this->dispatch('success', 'User successfully deleted');
+        $this->dispatch('success', __('User successfully deleted'));
     }
 
     public function updateUser($id)

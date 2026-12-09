@@ -24,8 +24,8 @@ use App\Models\Customer;
             abort(403);
 
         $payload = (object)[
-            'title' => 'Clearance Companies',
-            'sub_title' => 'Clearance Company',
+            'title' => __('Clearance Companies'),
+            'sub_title' => __('Clearance Company'),
             'tableId' => 'customers-table',
             'formId' => $this->formId,
             'resource' => $this->resource,
@@ -63,7 +63,7 @@ use App\Models\Customer;
             return response()->json(['companies' => $companies, 'company_id' => $company->id, 'status' => 200]);
         }
 
-        return response()->json(['message' => 'Stored Successfully', 'status' => 200]);
+        return response()->json(['message' => __('Stored Successfully'), 'status' => 200]);
 
     }
 
@@ -88,7 +88,7 @@ use App\Models\Customer;
 
         $customer->update($data);
 
-        return response()->json(['message' => 'Updated Successfully', 'status' => 200]);
+        return response()->json(['message' => __('Updated Successfully'), 'status' => 200]);
     }
 
     public function destroy(Customer $customer)
@@ -98,7 +98,7 @@ use App\Models\Customer;
 
         if (($customer->Inbounds->count() + $customer->Outbounds->count()) > 0)
             return response()->json([
-                'exception' => 'Cannot Delete This Customer'
+                'exception' => __('Cannot Delete This Customer')
             ], 500);
         else
             $customer->delete();

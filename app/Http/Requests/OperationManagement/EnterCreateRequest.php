@@ -58,8 +58,8 @@ class EnterCreateRequest extends FormRequest
     public function messages(): array
     {
         return [
-            'manifest_bound_number.unique' => 'The combination of manifest bound number, manifest type number, customs entry center, and manifest year must be unique.',
-            'files.*.uploaded' => 'The selected file could not be uploaded. Please check the server upload size limit.',
+            'manifest_bound_number.unique' => __('The combination of manifest bound number, manifest type number, customs entry center, and manifest year must be unique.'),
+            'files.*.uploaded' => __('The selected file could not be uploaded. Please check the server upload size limit.'),
         ];
     }
 }

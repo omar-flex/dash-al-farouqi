@@ -11,23 +11,23 @@
                 @csrf
                 <div class="row">
                     <div class="col-md-6 mb-7">
-                        <label class="required fw-semibold fs-6 mb-2">Product name</label>
+                        <label class="required fw-semibold fs-6 mb-2">{{ __('Product name') }}</label>
                         <input type="text" name="product_name" class="form-control form-control-solid-bg mb-2"
                                autocomplete="off"
-                               placeholder="Product name"
+                               placeholder="{{ __('Product name') }}"
                                @isset($product) value="{{ $product->name }}" @endisset>
                     </div>
                     <div class="col-md-3 mb-7">
-                        <label class="required fw-semibold fs-6 mb-2">Barcode</label>
+                        <label class="required fw-semibold fs-6 mb-2">{{ __('Barcode') }}</label>
                         <input type="text" name="barcode" class="form-control form-control-solid-bg mb-2"
                                autocomplete="off"
-                               placeholder="Barcode"
+                               placeholder="{{ __('Barcode') }}"
                                @isset($product) value="{{ $product->barcode }}" @endisset>
                     </div>
                     <div class="col-md-3 mb-7">
-                        <label class="required fw-semibold fs-6 mb-2">Unit Measures</label>
+                        <label class="required fw-semibold fs-6 mb-2">{{ __('Unit Measures') }}</label>
                         <select name="unit_measure_id" class="form-select form-select-solid mb-2" id="unit_measures"
-                                data-control="select2" data-placeholder="Select an Unit Measures">
+                                data-control="select2" data-placeholder="{{ __('Select an Unit Measures') }}">
                             <option></option>
                             @foreach($payload->unit_measures as $unit_measure )
                                 <option value="{{$unit_measure->id}}"
@@ -38,16 +38,16 @@
                         </select>
                     </div>
                     <div class="col-md-12 mb-7">
-                        <label class="fw-semibold fs-6 mb-2">Description</label>
+                        <label class="fw-semibold fs-6 mb-2">{{ __('Description') }}</label>
                         <textarea name="description" class="form-control form-control-solid-bg mb-2"
-                                  autocomplete="off" placeholder="Description"> @isset($product){{ $product->description }}@endisset</textarea>
+                                  autocomplete="off" placeholder="{{ __('Description') }}"> @isset($product){{ $product->description }}@endisset</textarea>
 
                     </div>
 
                 </div>
 
                 <div class="col-md-12 form-group">
-                    <input type="submit" class="btn btn-light-success btn-sm float-end" value="Submit"
+                    <input type="submit" class="btn btn-light-success btn-sm float-end" value="{{ __('Submit') }}"
                            id="btn-submit">
                 </div>
 

@@ -74,9 +74,9 @@ class OutboundProductsRequest extends FormRequest
     public function messages(): array
     {
         return [
-            'items.*.warehouse_item_id.required' => 'Warehouse item is required.',
-            'items.*.outbound_car_id.required' => 'Car is required.',
-            'items.*.quantity.required' => 'Quantity is required.',
+            'items.*.warehouse_item_id.required' => __('Warehouse item is required.'),
+            'items.*.outbound_car_id.required' => __('Car is required.'),
+            'items.*.quantity.required' => __('Quantity is required.'),
         ];
     }
 
@@ -96,7 +96,7 @@ class OutboundProductsRequest extends FormRequest
                 if ($movementId && in_array((string) $movementId, $movementIds, true)) {
                     $validator->errors()->add(
                         "items.$index.id",
-                        'The same outbound item cannot be submitted more than once.'
+                        __('The same outbound item cannot be submitted more than once.')
                     );
                 } elseif ($movementId) {
                     $movementIds[] = (string) $movementId;
@@ -112,7 +112,7 @@ class OutboundProductsRequest extends FormRequest
                 if (in_array($pair, $pairs, true)) {
                     $validator->errors()->add(
                         "items.$index.warehouse_item_id",
-                        'Duplicate warehouse item-car pairs are not allowed.'
+                        __('Duplicate warehouse item-car pairs are not allowed.')
                     );
                 } else {
                     $pairs[] = $pair;

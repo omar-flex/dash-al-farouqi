@@ -82,7 +82,24 @@ return [
     |
     */
 
-    'locale' => 'en',
+    'locale' => env('APP_LOCALE', 'en'),
+
+    /*
+    |--------------------------------------------------------------------------
+    | Available Locales
+    |--------------------------------------------------------------------------
+    |
+    | Languages users can switch between from the user menu or the sign-in
+    | page. Each entry sets the native name and short code shown in the
+    | switcher, the text direction the layout uses for that language, and
+    | the Carbon locale for dates (ar_JO uses كانون الثاني، شباط، ...).
+    |
+    */
+
+    'available_locales' => [
+        'en' => ['name' => 'English', 'short' => 'EN', 'dir' => 'ltr', 'carbon' => 'en'],
+        'ar' => ['name' => 'العربية', 'short' => 'ع', 'dir' => 'rtl', 'carbon' => 'ar_JO'],
+    ],
 
     /*
     |--------------------------------------------------------------------------

@@ -1,5 +1,5 @@
 <a href="#" class="btn btn-light btn-active-light-primary btn-flex btn-center btn-sm" data-kt-menu-trigger="click" data-kt-menu-placement="bottom-end">
-    Actions
+    {{ __('Actions') }}
     <i class="ki-duotone ki-down fs-5 ms-1"></i>
 </a>
 <!--begin::Menu-->
@@ -7,7 +7,7 @@
     <!--begin::Menu item-->
     <div class="menu-item px-3">
         <a href="{{ route('user-management.users.show', $user) }}" target="_blank" class="menu-link px-3">
-            View
+            {{ __('View') }}
         </a>
     </div>
     <!--end::Menu item-->
@@ -15,7 +15,7 @@
     <!--begin::Menu item-->
     <div class="menu-item px-3">
         <a href="#" class="menu-link px-3" data-kt-user-id="{{ $user->id }}" data-kt-action="delete_row">
-            Delete
+            {{ __('Delete') }}
         </a>
     </div>
     <!--end::Menu item-->

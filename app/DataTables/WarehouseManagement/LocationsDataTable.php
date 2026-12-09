@@ -90,13 +90,14 @@ class LocationsDataTable extends DataTable
     {
         return [
             Column::make('DT_RowIndex')->name('id')->title('#')->addClass('text-center'),
-            Column::make('name')->title('Name')->addClass('text-center'),
-            Column::make('code')->title('Code')->addClass('text-center'),
-            Column::make('position')->title('Side')->addClass('text-center'),
-            Column::make('wh_name')->title('Warehouse')->addClass('text-center'),
-            Column::make('total_capacity')->title('Total Capacity')->addClass('text-center'),
-            Column::make('lines_count')->searchable(false)->orderable(false)->addClass('text-center'),
+            Column::make('name')->title(__('Name'))->addClass('text-center'),
+            Column::make('code')->title(__('Code'))->addClass('text-center'),
+            Column::make('position')->title(__('Side'))->addClass('text-center'),
+            Column::make('wh_name')->title(__('Warehouse'))->addClass('text-center'),
+            Column::make('total_capacity')->title(__('Total Capacity'))->addClass('text-center'),
+            Column::make('lines_count')->title(__('Lines Count'))->searchable(false)->orderable(false)->addClass('text-center'),
             Column::computed('action')
+                ->title(__('Action'))
                 ->addClass('text-end text-nowrap')
                 ->exportable(false)
                 ->printable(false)

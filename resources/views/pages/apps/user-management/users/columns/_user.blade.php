@@ -7,7 +7,7 @@
             </div>
         @else
             <div class="symbol-label fs-3 {{ app(\App\Actions\GetThemeType::class)->handle('bg-light-? text-?', $user->name) }}">
-                {{ substr($user->name, 0, 1) }}
+                {{ mb_substr($user->name, 0, 1) }}
             </div>
         @endif
     </a>

@@ -40,7 +40,7 @@ class ProductRequest extends FormRequest
     public function messages(): array
     {
         return [
-            'product_name.unique' => 'The combination of product name and barcode already exists.',
+            'product_name.unique' => __('The combination of product name and barcode already exists.'),
         ];
     }
 }

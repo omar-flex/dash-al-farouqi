@@ -12,56 +12,56 @@
                 <input type="hidden" name="enter_request" value="{{ $payload->enter_request ?? 0 }}">
                 <div class="row">
                     <div class="col-md-4 mb-7">
-                        <label class="required fw-semibold fs-6 mb-2">Customer name</label>
+                        <label class="required fw-semibold fs-6 mb-2">{{ __('Customer name') }}</label>
                         <input type="text" name="customer_name" class="form-control form-control-solid-bg mb-2"
                                autocomplete="off"
-                               placeholder="Customer name"
+                               placeholder="{{ __('Customer name') }}"
                                @isset($customer) value="{{ $customer->name }}" @endisset>
                     </div>
                     <div class="col-md-4 mb-7">
-                        <label class="required fw-semibold fs-6 mb-2">Email</label>
+                        <label class="required fw-semibold fs-6 mb-2">{{ __('Email') }}</label>
                         <input type="email" name="email" class="form-control form-control-solid-bg mb-2"
                                autocomplete="off"
-                               placeholder="Email"
+                               placeholder="{{ __('Email') }}"
                                @isset($customer) value="{{ $customer->email }}" @endisset>
                     </div>
                     <div class="col-md-4 mb-2">
-                        <label class="required fw-semibold fs-6 mb-2">Phone</label>
+                        <label class="required fw-semibold fs-6 mb-2">{{ __('Phone') }}</label>
                         <input type="hidden" name="phone" @isset($customer) value="{{ $customer->phone }}" @endisset>
                         <input type="tel" class="form-control form-control-solid-bg mb-2"
                                autocomplete="off"
-                               placeholder="Phone"
+                               placeholder="{{ __('Phone') }}"
                                id="phone" @isset($customer) value="{{ $customer->phone }}" @endisset>
                     </div>
                     <div class="col-md-4 mb-7">
-                        <label class="fw-semibold fs-6 mb-2">Company name</label>
+                        <label class="fw-semibold fs-6 mb-2">{{ __('Company name') }}</label>
                         <input type="text" name="company_name" class="form-control form-control-solid-bg mb-2"
                                autocomplete="off"
-                               placeholder="Company name"
+                               placeholder="{{ __('Company name') }}"
                                @isset($customer) value="{{ $customer->company_name }}" @endisset>
                     </div>
                     <div class="col-md-4 mb-7">
-                        <label class=" fw-semibold fs-6 mb-2"> National CR number</label>
+                        <label class=" fw-semibold fs-6 mb-2"> {{ __('National CR number') }}</label>
                         <input type="text" name="national_number" class="form-control form-control-solid-bg mb-2"
                                autocomplete="off"
-                               placeholder="National CR number"
+                               placeholder="{{ __('National CR number') }}"
                                @isset($customer) value="{{ $customer->national_number }}" @endisset>
                     </div>
 
                     <div class="col-md-4 mb-7">
-                        <label class=" fw-semibold fs-6 mb-2"> Tax Number </label>
+                        <label class=" fw-semibold fs-6 mb-2"> {{ __('Tax Number') }} </label>
                         <input type="text" name="tax_number" class="form-control form-control-solid-bg mb-2"
                                autocomplete="off"
-                               placeholder="Tax Number"
+                               placeholder="{{ __('Tax Number') }}"
                                @isset($customer) value="{{ $customer->tax_number }}" @endisset>
                     </div>
 
                     @hasrole('administrator')
                     <div class="col-md-4 mb-7">
                         <label class="required fw-semibold fs-6 mb-2"> @if( !isset($customer))
-                                Password
+                                {{ __('Password') }}
                             @else
-                                Change Password
+                                {{ __('Change Password') }}
                             @endif</label>
                         <input type="password" name="password" class="form-control form-control-solid-bg mb-2"
                                placeholder="************" autocomplete="off">
@@ -71,7 +71,7 @@
 
 
                 <div class="col-md-12 form-group">
-                    <input type="submit" class="btn btn-light-success btn-sm float-end" value="Submit"
+                    <input type="submit" class="btn btn-light-success btn-sm float-end" value="{{ __('Submit') }}"
                            id="btn-submit">
                 </div>
 
@@ -80,7 +80,7 @@
 
     <script>
         $(document).ready(function () {
-            const errorMap = ["Invalid number", "Invalid country code", "Too short", "Too long", "Invalid number"]
+            const errorMap = [@js(__('Invalid number')), @js(__('Invalid country code')), @js(__('Too short')), @js(__('Too long')), @js(__('Invalid number'))]
             let phone = document.querySelector("#phone")
             let iti = window.intlTelInput(phone, {
                 separateDialCode: true,
@@ -105,7 +105,7 @@
                     $('[name="phone"]').val(iti.getNumber(intlTelInput.utils.numberFormat.E164))
                 } else {
                     const errorCode = iti.getValidationError();
-                    const msg = errorMap[errorCode] || "Invalid number";
+                    const msg = errorMap[errorCode] || @js(__('Invalid number'));
                     const error = '<span class="text-danger iti_error"> ' + msg + '</span>'
                     $('#phone').parent().parent().last().append(error)
                 }

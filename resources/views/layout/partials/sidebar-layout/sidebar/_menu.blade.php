@@ -13,7 +13,7 @@
                     <span class="menu-icon">
                         <i class="fa-sharp-duotone fa-solid fa-chart-network"></i>
                     </span>
-                    <span class="menu-title fs-7">Dashboards</span>
+                    <span class="menu-title fs-7">{{ __('Dashboards') }}</span>
                 </a>
             </div>
 
@@ -24,7 +24,7 @@
                         <span class="menu-icon">
                             <i class="fa-sharp-duotone fa-solid fa-file-signature fa-lg"></i>
                         </span>
-                        <span class="menu-title fs-7">Manifest Authorization</span>
+                        <span class="menu-title fs-7">{{ __('Manifest Authorization') }}</span>
                         <span class="menu-arrow"></span>
                     </span>
                     <div class="menu-sub menu-sub-accordion">
@@ -34,7 +34,7 @@
                                  <span class="menu-icon">
                                         <i class="fa-sharp-duotone fa-solid fa-truck-arrow-right"></i>
                                  </span>
-                                <span class="menu-title fs-7">Inbounds</span>
+                                <span class="menu-title fs-7">{{ __('Inbounds') }}</span>
                                 @if(getManifestAuthorizationsInboundsCount() > 0)
                                     <span class="badge badge-circle badge-danger"> {{getManifestAuthorizationsInboundsCount()}} </span>
                                 @endif
@@ -46,7 +46,7 @@
                                  <span class="menu-icon">
                                         <i class="fa-sharp-duotone fa-solid fa-truck-arrow-right fa-flip-horizontal"></i>
                                  </span>
-                                <span class="menu-title fs-7">Outbounds</span>
+                                <span class="menu-title fs-7">{{ __('Outbounds') }}</span>
                                 @if(getManifestAuthorizationsOutboundsCount() > 0)
                                     <span class="badge badge-circle badge-danger"> {{getManifestAuthorizationsOutboundsCount()}} </span>
                                 @endif
@@ -63,7 +63,7 @@
                     <span class="menu-icon">
                         <i class="fa-sharp-duotone fa-solid fa-cogs fa-lg"></i>
                     </span>
-                    <span class="menu-title fs-7 ">Operation Management</span>
+                    <span class="menu-title fs-7 ">{{ __('Operation Management') }}</span>
                     <span class="menu-arrow"></span>
                 </span>
                         <div class="menu-sub menu-sub-accordion">
@@ -75,7 +75,7 @@
                              <span class="menu-icon">
                                     <i class="fa-sharp-duotone fa-solid fa-truck-arrow-right"></i>
                              </span>
-                                        <span class="menu-title fs-7">Inbound</span>
+                                        <span class="menu-title fs-7">{{ __('Inbound') }}</span>
                                     </a>
                                 </div>
                             @endcanany
@@ -88,7 +88,7 @@
                              <span class="menu-icon">
                                     <i class="fa-sharp-duotone fa-solid fa-truck-arrow-right fa-flip-horizontal"></i>
                              </span>
-                                        <span class="menu-title fs-7">Outbound</span>
+                                        <span class="menu-title fs-7">{{ __('Outbound') }}</span>
                                     </a>
                                 </div>
                             @endcanany
@@ -104,7 +104,7 @@
                     <span class="menu-icon">
                         <i class="fa-sharp-duotone fa-solid fa-warehouse fa-lg"></i>
                     </span>
-                    <span class="menu-title fs-7">Warehouse Management</span>
+                    <span class="menu-title fs-7">{{ __('Warehouse Management') }}</span>
                     <span class="menu-arrow"></span>
                 </span>
                         <div class="menu-sub menu-sub-accordion">
@@ -115,7 +115,7 @@
                              <span class="menu-icon">
                                      <i class="fa-sharp-duotone fa-solid fa-warehouse-full"></i>
                              </span>
-                                        <span class="menu-title fs-7">Warehouses</span>
+                                        <span class="menu-title fs-7">{{ __('Warehouses') }}</span>
                                     </a>
                                 </div>
                             @endcanany
@@ -126,7 +126,7 @@
                              <span class="menu-icon">
                                  <i class="fa-sharp-duotone fa-solid fa-chart-tree-map"></i>
                              </span>
-                                        <span class="menu-title fs-7">Locations</span>
+                                        <span class="menu-title fs-7">{{ __('Locations') }}</span>
                                     </a>
                                 </div>
                             @endcanany
@@ -141,7 +141,7 @@
                              <span class="menu-icon">
                                  <i class="fa-sharp-duotone fa-solid fa-file-chart-column fa-lg"></i>
                              </span>
-                            <span class="menu-title fs-7">Warehouse Report</span>
+                            <span class="menu-title fs-7">{{ __('Warehouse Report') }}</span>
                         </a>
                     </div>
                     <div class="menu-item">
@@ -161,7 +161,7 @@
                     <span class="menu-icon">
                           <i class="fa-sharp-duotone fa-solid fa-boxes-stacked fa-lg"></i>
                     </span>
-                        <span class="menu-title fs-7">Products</span>
+                        <span class="menu-title fs-7">{{ __('Products') }}</span>
                     </a>
                 </div>
             @endcanany
@@ -172,7 +172,7 @@
                     <span class="menu-icon">
                         <i class="fa-sharp-duotone fa-light fa-users-rays fa-lg"></i>
                     </span>
-                    <span class="menu-title fs-7">Customers</span>
+                    <span class="menu-title fs-7">{{ __('Customers') }}</span>
                 </a>
             </div>
             @endhasrole
@@ -184,7 +184,7 @@
                     <span class="menu-icon">
                        <i class="fa-sharp-duotone fa-solid fa-users-gear fa-lg"></i>
                     </span>
-                    <span class="menu-title fs-7">User Management</span>
+                    <span class="menu-title fs-7">{{ __('User Management') }}</span>
                     <span class="menu-arrow"></span>
                 </span>
                     <div class="menu-sub menu-sub-accordion">
@@ -194,7 +194,7 @@
                              <span class="menu-icon">
                                       <i class="fa-sharp-duotone fa-solid fa-users"></i>
                              </span>
-                                <span class="menu-title fs-7">Users</span>
+                                <span class="menu-title fs-7">{{ __('Users') }}</span>
                             </a>
                         </div>
                         <div class="menu-item">
@@ -203,7 +203,7 @@
                             <span class="menu-icon">
                               <i class="fa-sharp-duotone fa-solid fa-shield-check"></i>
                              </span>
-                                <span class="menu-title fs-7">Roles</span>
+                                <span class="menu-title fs-7">{{ __('Roles') }}</span>
                             </a>
                         </div>
                         <div class="menu-item">
@@ -212,7 +212,7 @@
                             <span class="menu-icon">
                               <i class="fa-sharp-duotone fa-solid fa-key-skeleton-left-right"></i>
                             </span>
-                                <span class="menu-title fs-7">Permissions</span>
+                                <span class="menu-title fs-7">{{ __('Permissions') }}</span>
                             </a>
                         </div>
                     </div>

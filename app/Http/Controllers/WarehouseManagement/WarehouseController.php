@@ -31,8 +31,8 @@ class WarehouseController extends Controller
         }
 
         $payload = (object) [
-            'title' => 'Warehouses',
-            'sub_title' => 'Warehouse',
+            'title' => __('Warehouses'),
+            'sub_title' => __('Warehouse'),
             'tableId' => 'warehouses-table',
             'formId' => $this->formId,
             'resource' => $this->resource,
@@ -250,7 +250,7 @@ class WarehouseController extends Controller
 
         Warehouse::create($data);
 
-        return response()->json(['message' => 'Added Successfully', 'status' => 200]);
+        return response()->json(['message' => __('Added Successfully'), 'status' => 200]);
     }
 
     public function edit(Warehouse $warehouse)
@@ -276,7 +276,7 @@ class WarehouseController extends Controller
 
         $warehouse->update($data);
 
-        return response()->json(['message' => 'Update Successfully', 'status' => 200]);
+        return response()->json(['message' => __('Update Successfully'), 'status' => 200]);
     }
 
     public function destroy(Warehouse $warehouse)

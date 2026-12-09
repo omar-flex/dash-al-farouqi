@@ -12,6 +12,11 @@
                 <div class="d-flex flex-center flex-column flex-lg-row-fluid">
                     <!--begin::Wrapper-->
                     <div class="w-lg-500px p-10">
+                        <!--begin::Language switcher-->
+                        <div class="d-flex justify-content-end mb-5">
+                            @include('partials/_language-switcher', ['class' => 'btn-sm btn-light'])
+                        </div>
+                        <!--end::Language switcher-->
                         <!--begin::Page-->
                         {{ $slot }}
                         <!--end::Page-->

@@ -32,8 +32,8 @@ use Illuminate\Support\Arr;
             abort(403);
 
         $payload = (object)[
-            'title' => 'Locations',
-            'sub_title' => 'Location',
+            'title' => __('Locations'),
+            'sub_title' => __('Location'),
             'tableId' => 'locations-table',
             'formId' => $this->formId,
             'resource' => $this->resource,
@@ -65,7 +65,7 @@ use Illuminate\Support\Arr;
 
         WarehouseLocation::create($data);
 
-        return response()->json(['message' => 'Added Successfully', 'status' => 200]);
+        return response()->json(['message' => __('Added Successfully'), 'status' => 200]);
     }
 
     public function edit(WarehouseLocation $location)
@@ -90,7 +90,7 @@ use Illuminate\Support\Arr;
 
         $location->update($data);
 
-        return response()->json(['message' => 'Update Successfully', 'status' => 200]);
+        return response()->json(['message' => __('Update Successfully'), 'status' => 200]);
     }
 
     public function destroy(Warehouse $location)
@@ -141,7 +141,7 @@ use Illuminate\Support\Arr;
             LocationLine::whereIn('id', $delete_line_ids)->delete();
         }
 
-        return response()->json(['message' => 'Location Lines Update Successfully', 'status' => 200]);
+        return response()->json(['message' => __('Location Lines Update Successfully'), 'status' => 200]);
     }
 
 }

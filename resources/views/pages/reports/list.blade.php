@@ -1,6 +1,6 @@
 <x-default-layout>
     @section('title')
-        Warehouse Report
+        {{ __('Warehouse Report') }}
     @endsection
 
     @section('breadcrumbs')
@@ -9,30 +9,30 @@
 
     <div class="card">
         <div class="card-header border-0 pt-6">
-            <div class="card-title"><h1> Warehouses Report </h1></div>
+            <div class="card-title"><h1> {{ __('Warehouses Report') }} </h1></div>
         </div>
 
         <div class="card-body py-4">
 
             <div class="row">
                 <div class="col">
-                    <label class="required fw-semibold fs-6 mb-2">From Date</label>
+                    <label class="required fw-semibold fs-6 mb-2">{{ __('From Date') }}</label>
                     <input type="date" id="from_date" class="form-control form-control-solid-bg form-control-sm mb-2"
                            autocomplete="off"
-                           placeholder="From Date" value="{{ now()->startOfYear()->format('Y-m-d') }}">
+                           placeholder="{{ __('From Date') }}" value="{{ now()->startOfYear()->format('Y-m-d') }}">
                 </div>
 
                 <div class="col">
-                    <label class="required fw-semibold fs-6 mb-2">To Date</label>
+                    <label class="required fw-semibold fs-6 mb-2">{{ __('To Date') }}</label>
                     <input type="date" id="to_date" class="form-control form-control-solid-bg form-control-sm mb-2"
                            autocomplete="off"
-                           placeholder="To Date" value="{{ date('Y-m-d') }}">
+                           placeholder="{{ __('To Date') }}" value="{{ date('Y-m-d') }}">
                 </div>
 
                 <div class="col-2">
-                    <label class="fw-semibold fs-6 mb-2">Products</label>
+                    <label class="fw-semibold fs-6 mb-2">{{ __('Products') }}</label>
                     <select class="form-select form-select-solid form-select-sm mb-2 " id="product_filter"
-                            data-control="select2" data-placeholder="All Products" data-allow-clear="true">
+                            data-control="select2" data-placeholder="{{ __('All Products') }}" data-allow-clear="true">
                         <option></option>
                         @foreach($products as $product)
                             <option value="{{$product->id}}">{{$product->name}}</option>
@@ -41,9 +41,9 @@
                 </div>
 
                 <div class="col-2">
-                    <label class="fw-semibold fs-6 mb-2">Inbounds</label>
+                    <label class="fw-semibold fs-6 mb-2">{{ __('Inbounds') }}</label>
                     <select class="form-select form-select-solid form-select-sm mb-2" id="enter_request_filter"
-                            data-control="select2" data-placeholder="All Inbounds" data-allow-clear="true">
+                            data-control="select2" data-placeholder="{{ __('All Inbounds') }}" data-allow-clear="true">
                         <option></option>
                         @foreach($enterRequests as $enterRequest)
                             <option value="{{$enterRequest->id}}">{{$enterRequest->bound_number}}</option>
@@ -52,9 +52,9 @@
                 </div>
 
                 <div class="col-2">
-                    <label class="fw-semibold fs-6 mb-2">Customers</label>
+                    <label class="fw-semibold fs-6 mb-2">{{ __('Customers') }}</label>
                     <select class="form-select form-select-solid form-select-sm mb-2 " id="customer_filter"
-                            data-control="select2" data-placeholder="All Customers" data-allow-clear="true">
+                            data-control="select2" data-placeholder="{{ __('All Customers') }}" data-allow-clear="true">
                         <option></option>
                         @foreach($customers as $customer)
                             <option value="{{$customer->id}}">{{$customer->name}}</option>
@@ -63,9 +63,9 @@
                 </div>
 
                 <div class="col-2">
-                    <label class="fw-semibold fs-6 mb-2">Warehouses</label>
+                    <label class="fw-semibold fs-6 mb-2">{{ __('Warehouses') }}</label>
                     <select class="form-select form-select-solid form-select-sm mb-2 " id="warehouse_filter"
-                            data-control="select2" data-placeholder="All Warehouses" data-allow-clear="true">
+                            data-control="select2" data-placeholder="{{ __('All Warehouses') }}" data-allow-clear="true">
                         <option></option>
                         @foreach($warehouses as $warehouse)
                             <option value="{{$warehouse->id}}">{{$warehouse->code}}</option>
@@ -74,7 +74,7 @@
                 </div>
 
                 <div class="col-1">
-                    <a class="btn btn-light-primary btn-sm mt-8" id="submit"> Submit </a>
+                    <a class="btn btn-light-primary btn-sm mt-8" id="submit"> {{ __('ui.show_report') }} </a>
                 </div>
 
             </div>
@@ -83,9 +83,9 @@
 
             <div class="d-flex flex-wrap align-items-end gap-3">
                 <div style="min-width: 280px">
-                    <label class="fw-semibold fs-6 mb-2" for="report_template">Saved templates</label>
+                    <label class="fw-semibold fs-6 mb-2" for="report_template">{{ __('Saved templates') }}</label>
                     <select class="form-select form-select-solid form-select-sm" id="report_template">
-                        <option value="">Default columns</option>
+                        <option value="">{{ __('Default columns') }}</option>
                         @foreach($reportTemplates as $template)
                             <option value="{{ $template->id }}" data-columns='@json($template->columns)'>
                                 {{ $template->name }}
@@ -95,20 +95,20 @@
                 </div>
                 <button type="button" class="btn btn-light-primary btn-sm" data-bs-toggle="collapse"
                         data-bs-target="#columns_panel" aria-expanded="false" aria-controls="columns_panel">
-                    Columns <span class="badge badge-primary ms-2" id="columns_count">0</span>
+                    {{ __('Columns') }} <span class="badge badge-primary ms-2" id="columns_count">0</span>
                 </button>
                 <button type="button" class="btn btn-light-danger btn-sm d-none" id="template_delete">
-                    Delete template
+                    {{ __('Delete template') }}
                 </button>
             </div>
 
             <div class="collapse mt-5" id="columns_panel">
                 <div class="border border-dashed border-gray-300 rounded p-6">
                     <div class="d-flex flex-wrap align-items-center gap-2 mb-6">
-                        <span class="text-muted fs-7 me-2">Pick the columns to show in the report.</span>
-                        <button type="button" class="btn btn-light btn-sm" id="columns_default">Default</button>
-                        <button type="button" class="btn btn-light btn-sm" id="columns_all">Select all</button>
-                        <button type="button" class="btn btn-light btn-sm" id="columns_none">Clear</button>
+                        <span class="text-muted fs-7 me-2">{{ __('Pick the columns to show in the report.') }}</span>
+                        <button type="button" class="btn btn-light btn-sm" id="columns_default">{{ __('Default') }}</button>
+                        <button type="button" class="btn btn-light btn-sm" id="columns_all">{{ __('Select all') }}</button>
+                        <button type="button" class="btn btn-light btn-sm" id="columns_none">{{ __('Clear') }}</button>
                     </div>
 
                     <div class="row g-6">
@@ -132,11 +132,11 @@
 
                     <div class="d-flex flex-wrap align-items-end gap-3">
                         <div style="min-width: 280px">
-                            <label class="fw-semibold fs-7 mb-2" for="template_name">Save these columns as a template</label>
+                            <label class="fw-semibold fs-7 mb-2" for="template_name">{{ __('Save these columns as a template') }}</label>
                             <input type="text" id="template_name" maxlength="100"
-                                   class="form-control form-control-solid form-control-sm" placeholder="Template name">
+                                   class="form-control form-control-solid form-control-sm" placeholder="{{ __('Template name') }}">
                         </div>
-                        <button type="button" class="btn btn-primary btn-sm" id="template_save">Save template</button>
+                        <button type="button" class="btn btn-primary btn-sm" id="template_save">{{ __('Save template') }}</button>
                     </div>
                 </div>
             </div>
@@ -187,7 +187,7 @@
             function requestError(xhr) {
                 const errors = xhr.responseJSON?.errors;
                 const firstError = errors ? Object.values(errors)[0]?.[0] : null;
-                toastr.error(firstError || xhr.responseJSON?.message || `${xhr.status}: Request failed`);
+                toastr.error(firstError || xhr.responseJSON?.message || `${xhr.status}: ${@js(__('Request failed'))}`);
             }
 
             // Put back what this user had last time: their template, then any changes they made on top of it.
@@ -229,11 +229,11 @@
                 const name = $('#template_name').val().trim();
                 const columns = selectedColumns();
                 if (!name) {
-                    toastr.error('Please enter a template name.');
+                    toastr.error(@js(__('Please enter a template name.')));
                     return;
                 }
                 if (!columns.length) {
-                    toastr.error('Please pick at least one column.');
+                    toastr.error(@js(__('Please pick at least one column.')));
                     return;
                 }
 
@@ -266,10 +266,10 @@
                 }
 
                 Swal.fire({
-                    text: `Replace the columns saved in "${existing.first().text().trim()}"?`,
+                    text: @js(__('Replace the columns saved in ":name"?')).replace(':name', () => existing.first().text().trim()),
                     icon: 'warning',
                     showCancelButton: true,
-                    confirmButtonText: 'Yes, replace',
+                    confirmButtonText: @js(__('Yes, replace')),
                 }).then(result => result.isConfirmed && save());
             });
 
@@ -280,10 +280,10 @@
                 }
 
                 Swal.fire({
-                    text: `Delete the template "${option.text().trim()}"?`,
+                    text: @js(__('Delete the template ":name"?')).replace(':name', () => option.text().trim()),
                     icon: 'warning',
                     showCancelButton: true,
-                    confirmButtonText: 'Yes, delete',
+                    confirmButtonText: @js(__('Yes, delete')),
                 }).then(function (result) {
                     if (!result.isConfirmed) {
                         return;
@@ -311,7 +311,7 @@
                 let customer_id = $('#customer_filter').val();
                 let warehouse_id = $('#warehouse_filter').val();
                 if (!fromDate || !toDate) {
-                    toastr.error('Please enter both dates.');
+                    toastr.error(@js(__('Please enter both dates.')));
                     return;
                 }
                 let columns = selectedColumns().join(',');

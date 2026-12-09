@@ -45,10 +45,10 @@ class CarsRequest extends FormRequest
     public function messages(): array
     {
         return [
-            'numbers.*.required' => 'field is required.',
-            'seal_numbers.*.required' => 'field is required.',
-            'statuses.*.required' => 'field is required.',
-            'tracking_devices.*.required' => 'required.',
+            'numbers.*.required' => __('field is required.'),
+            'seal_numbers.*.required' => __('field is required.'),
+            'statuses.*.required' => __('field is required.'),
+            'tracking_devices.*.required' => __('required.'),
         ];
     }
 }

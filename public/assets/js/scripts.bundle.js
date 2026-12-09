@@ -1,7 +1,23 @@
 //
 // Global init of core components
 //
-function addModal(id, route, title = 'Add', form_id, table_id, table_type = false) {
+
+// Text for the shared helpers below. The layout fills window.APP_I18N with
+// translations for the current language (see partials/_i18n-scripts).
+function appText(key) {
+    return (window.APP_I18N && window.APP_I18N[key]) || key;
+}
+
+// Laravel returns validation failures as 422 with a readable `message`; show it.
+function ajaxErrorMessage(xhr) {
+    var json = xhr.responseJSON || {};
+    if (xhr.status === 422 && json.message) {
+        return json.message;
+    }
+    return xhr.status + ' : ' + json.exception;
+}
+
+function addModal(id, route, title = appText('Add'), form_id, table_id, table_type = false) {
     $('#' + id).on('click', function () {
         $.ajax({
             url: route,
@@ -44,7 +60,7 @@ function addModal(id, route, title = 'Add', form_id, table_id, table_type = fals
                                         }
                                     }
                                 });
-                                toastr.error('Oops,there were an errors...');
+                                toastr.error(appText('Oops,there were an errors...'));
                             } else {
                                 toastr.success(data.message);
                                 $('#modal').modal('hide');
@@ -58,7 +74,7 @@ function addModal(id, route, title = 'Add', form_id, table_id, table_type = fals
                         },
                         error: function (xhr, ajaxOptions, thrownError) {
                             $("#btn-submit,#btn-draft").prop("disabled", false)
-                            toastr.error(xhr.status + ' : ' + xhr.responseJSON.exception);
+                            toastr.error(ajaxErrorMessage(xhr));
                         }
                     });
 
@@ -68,7 +84,7 @@ function addModal(id, route, title = 'Add', form_id, table_id, table_type = fals
     });
 }
 
-function editModal(editClass, route, title = 'Edit', form_id, table_id, parameters = null) {
+function editModal(editClass, route, title = appText('Edit'), form_id, table_id, parameters = null) {
     $(document).on('click', '.' + editClass, function () {
         let id = $(this).attr('id');
         let url = '/' + route + '/' + id + '/edit'
@@ -105,7 +121,7 @@ function editModal(editClass, route, title = 'Edit', form_id, table_id, paramete
                                     var error = '<span class="text-danger span_error"> ' + value + '</span>'
                                     $('[name="' + index + '"]').parent().last().append(error)
                                 });
-                                toastr.error('Oops,there were an errors...');
+                                toastr.error(appText('Oops,there were an errors...'));
                             } else {
                                 toastr.success(data.message);
                                 $('#modal').modal('hide');
@@ -116,7 +132,7 @@ function editModal(editClass, route, title = 'Edit', form_id, table_id, paramete
                         },
                         error: function (xhr, ajaxOptions, thrownError) {
                             $("#btn-submit,#btn-draft").prop("disabled", false)
-                            toastr.error(xhr.status + ' : ' + xhr.responseJSON.exception);
+                            toastr.error(ajaxErrorMessage(xhr));
                         }
                     });
 
@@ -126,7 +142,7 @@ function editModal(editClass, route, title = 'Edit', form_id, table_id, paramete
     });
 }
 
-function showModal(showClass, route, title = 'Show', form_id, table_id) {
+function showModal(showClass, route, title = appText('Show'), form_id, table_id) {
     $(document).on('click', '.' + showClass, function () {
         var id = $(this).attr('id');
         $.ajax({
@@ -146,14 +162,15 @@ function remove(removeClass, url, table_id, csrf_token, table_type = false) {
         let id = $(this).attr('id');
         let name = $(this).attr('aria-name');
         Swal.fire({
-            title: 'Are you sure?',
-            html: "<span> You won't be able to revert this! </span>" +
+            title: appText('Are you sure?'),
+            html: "<span> " + appText("You won't be able to revert this!") + " </span>" +
                 "<span class='text-danger d-block'>" + name + " </span>",
             icon: 'warning',
             showCancelButton: true,
             confirmButtonColor: '#3085d6',
             cancelButtonColor: '#d33',
-            confirmButtonText: 'Yes, delete it!'
+            confirmButtonText: appText('Yes, delete it!'),
+            cancelButtonText: appText('Cancel')
         }).
         then(function (result) {
             if (result.value) {
@@ -164,14 +181,14 @@ function remove(removeClass, url, table_id, csrf_token, table_type = false) {
                     url: '/' + url + '/' + id,
                     method: 'delete',
                     success: function (data) {
-                        toastr.success('Your item has been removed');
+                        toastr.success(appText('Your item has been removed'));
                         if (table_type)
                             table_id.ajax.reload();
                         else
                             window.LaravelDataTables[table_id].ajax.reload();
                     },
                     error: function (xhr, ajaxOptions, thrownError) {
-                        toastr.error(xhr.status + ' : ' + xhr.responseJSON.exception);
+                        toastr.error(ajaxErrorMessage(xhr));
                     }
                 });
             }

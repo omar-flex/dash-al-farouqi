@@ -7,6 +7,7 @@ use App\Http\Controllers\Auth\SocialiteController;
 use App\Http\Controllers\CompanyController;
 use App\Http\Controllers\CustomerController;
 use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\LanguageController;
 use App\Http\Controllers\ManifestAuthorization\InboundsController;
 use App\Http\Controllers\OperationManagement\EnterRequestController;
 use App\Http\Controllers\OperationManagement\OutboundsController;
@@ -45,7 +46,7 @@ Route::middleware(['auth'])->group(function () {
         $report = $auditor->run();
 
         return response()->json([
-            'message' => 'Read-only inventory audit completed. No quantities were changed.',
+            'message' => __('Read-only inventory audit completed. No quantities were changed.'),
             'summary' => $report['summary'] ?? null,
         ]);
     })->middleware('role:administrator')->name('check.remaining.quantity');
@@ -150,5 +151,8 @@ Route::get('/error', function () {
 });
 
 Route::get('/auth/redirect/{provider}', [SocialiteController::class, 'redirect']);
+
+// Available to guests too, so the sign-in page can switch language.
+Route::get('/language/{locale}', LanguageController::class)->name('language.switch');
 
 require __DIR__.'/auth.php';

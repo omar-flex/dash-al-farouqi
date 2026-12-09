@@ -14,7 +14,7 @@
                     {!! getIcon('magnifier', 'fs-3 position-absolute ms-5') !!}
                     <input type="text" data-kt-user-table-filter="search"
                            class="form-control form-control-solid form-control-sm w-250px ps-13"
-                           placeholder="Search {{$payload->sub_title}} Or Products"
+                           placeholder="{{ __('Search :name Or Products', ['name' => $payload->sub_title]) }}"
                            id="mySearchInput"/>
                 </div>
             </div>
@@ -23,7 +23,7 @@
                     <div class="d-flex justify-content-end gap-3 w-100" data-kt-user-table-toolbar="base">
                         <div class="w-200px">
                             <select class="form-select form-select-solid form-select-sm mb-2 " id="company_filter"
-                                    data-control="select2" data-placeholder="Select an Company" data-allow-clear="true">
+                                    data-control="select2" data-placeholder="{{ __('Select an Company') }}" data-allow-clear="true">
                                 <option></option>
                                 @foreach($payload->companies as $company)
                                     <option value="{{$company->id}}">{{$company->name}}</option>
@@ -32,7 +32,7 @@
                         </div>
                         <div class="w-200px">
                             <select class="form-select form-select-solid form-select-sm mb-2 " id="customer_filter"
-                                    data-control="select2" data-placeholder="Select an Customer"
+                                    data-control="select2" data-placeholder="{{ __('Select an Customer') }}"
                                     data-allow-clear="true">
                                 <option></option>
                                 @foreach($payload->customers as $customer)
@@ -42,22 +42,22 @@
                         </div>
                         <div class="w-200px">
                             <select class="form-select form-select-solid form-select-sm mb-2 " id="status_filter"
-                                    data-control="select2" data-placeholder="Select an Status" data-allow-clear="true">
+                                    data-control="select2" data-placeholder="{{ __('Select an Status') }}" data-allow-clear="true">
                                 <option></option>
                                 @foreach($payload->statuses as $status)
-                                    <option value="{{$status->id}}">{{$status->name}}</option>
+                                    <option value="{{$status->id}}">{{ __($status->name) }}</option>
                                 @endforeach
                             </select>
                         </div>
                         <div class="w-250px">
                             <input type="date" class="form-control form-control-sm form-control-solid" id="date"
-                                   placeholder="Date">
+                                   placeholder="{{ __('Date') }}">
                         </div>
                         @can('add_'.$payload->resource)
                             <div class="w-150px">
                                 <a class="btn btn-light-primary btn-sm" id="add">
                                     {!! getIcon('plus', 'fs-2', '', 'i') !!}
-                                    Add {{$payload->sub_title}}
+                                    {{ __('Add :name', ['name' => $payload->sub_title]) }}
                                 </a>
                             </div>
                         @endcan
@@ -110,7 +110,7 @@
                     method: 'get',
                     success: function (data) {
                         $('#modal-body').html(data);
-                        $('#modal-title').text('Add {{$payload->sub_title}}');
+                        $('#modal-title').text(@js(__('Add :name', ['name' => $payload->sub_title])));
                         $('#modal').modal('show');
                     }
                 });
@@ -126,7 +126,7 @@
                     method: 'get',
                     success: function (data) {
                         $('#modal-body').html(data);
-                        $('#modal-title').text('Edit {{$payload->sub_title}}');
+                        $('#modal-title').text(@js(__('Edit :name', ['name' => $payload->sub_title])));
                         $('#modal').modal('show');
                     }
                 });
@@ -142,7 +142,7 @@
                     method: 'get',
                     success: function (data) {
                         $('#customer-modal-body').html(data);
-                        $('#customer-modal-title').text('Output Products Report');
+                        $('#customer-modal-title').text(@js(__('Output Products Report')));
                         $('#customer-modal').modal('show');
                     }
                 });

@@ -45,8 +45,8 @@ class ProductController extends Controller
             abort(403);
 
         $payload = (object)[
-            'title' => 'Products',
-            'sub_title' => 'Product',
+            'title' => __('Products'),
+            'sub_title' => __('Product'),
             'tableId' => 'products-table',
             'formId' => $this->formId,
             'resource' => $this->resource,
@@ -79,7 +79,7 @@ class ProductController extends Controller
 
         Product::create($data);
 
-        return response()->json(['message' => 'Created Successfully', 'status' => 200]);
+        return response()->json(['message' => __('Created Successfully'), 'status' => 200]);
     }
 
     public function edit(Product $product)
@@ -107,7 +107,7 @@ class ProductController extends Controller
 
         $product->update($data);
 
-        return response()->json(['message' => 'Update Successfully', 'status' => 200]);
+        return response()->json(['message' => __('Update Successfully'), 'status' => 200]);
     }
 
     public function destroy(Product $product)
@@ -117,7 +117,7 @@ class ProductController extends Controller
 
         if ($product->Items->count() > 0)
             return response()->json([
-                'exception' => 'Cannot Delete This Product'
+                'exception' => __('Cannot Delete This Product')
             ], 500);
         else
             $product->delete();

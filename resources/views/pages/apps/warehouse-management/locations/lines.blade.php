@@ -10,22 +10,22 @@
                     <label class="fw-semibold fs-6 mx-2"><span class="text-primary">{{$location->warehouse->name}}</span>
                         ( <strong>{{$location->warehouse->code}}</strong> )
                         - <span class="text-primary">{{$location->name}}</span> ( <strong>{{$location->code}} </strong> ) -
-                        - <span class="text-primary">Position</span> ( <strong>{{$location->position}} </strong> )
+                        - <span class="text-primary">{{ __('Position') }}</span> ( <strong>{{$location->position}} </strong> )
                     </label>
 
                     <hr class="text-gray-200">
                     <div class="row px-3">
                         <div class="col-md-3 mb-3">
-                            <label class="required fw-semibold fs-6 mb-2">Name Line</label>
+                            <label class="required fw-semibold fs-6 mb-2">{{ __('Name Line') }}</label>
                         </div>
                         <div class="col-md-2 mb-3">
-                            <label class="fw-semibold fs-6 mb-2 required">Code</label>
+                            <label class="fw-semibold fs-6 mb-2 required">{{ __('Code') }}</label>
                         </div>
                         <div class="col-md-3 mb-3">
-                            <label class="fw-semibold fs-6 mb-2 required">Storage Category</label>
+                            <label class="fw-semibold fs-6 mb-2 required">{{ __('Storage Category') }}</label>
                         </div>
                         <div class="col-md-3 mb-3">
-                            <label class="fw-semibold fs-6 mb-2 required">Capacity </label>
+                            <label class="fw-semibold fs-6 mb-2 required">{{ __('Capacity') }} </label>
                         </div>
                     </div>
                     <div data-repeater-list>
@@ -33,17 +33,17 @@
                             <div class="row px-3" data-repeater-item>
                                 <div class="col-md-3 mb-2">
                                     <input class="form-control form-control-solid-bg form-control-sm name_lines"
-                                           placeholder="Name Line" type="text" name="name_lines[]"/>
+                                           placeholder="{{ __('Name Line') }}" type="text" name="name_lines[]"/>
                                 </div>
                                 <div class="col-md-2 mb-2">
                                     <input class="form-control form-control-solid-bg form-control-sm codes"
-                                           placeholder="Code" type="text" name="codes[]"/>
+                                           placeholder="{{ __('Code') }}" type="text" name="codes[]"/>
                                 </div>
                                 <div class="col-md-3 mb-2">
                                     <select name="categories[]"
                                             class="form-select form-select-solid-bg form-select-sm mb-2 categories"
                                             data-control="select2"
-                                            data-placeholder="Select an Storage Category">
+                                            data-placeholder="{{ __('Select an Storage Category') }}">
                                         <option></option>
                                         @foreach($payload->categories as $category)
                                             <option value="{{ $category->id }}">
@@ -55,7 +55,7 @@
                                 <div class="col-md-3 mb-2">
                                     <div class="input-group input-group-sm mb-5">
                                         <input type="number" step=any min="1" class="form-control" name="capacities[]"
-                                               aria-describedby="capacities" placeholder="Capacity"/>
+                                               aria-describedby="capacities" placeholder="{{ __('Capacity') }}"/>
                                         <span class="input-group-text" id="capacities">cpm</span>
                                     </div>
                                 </div>
@@ -72,18 +72,18 @@
                                     <input type="hidden" name="lines_id[]" value="{{$line->id}}"/>
                                     <div class="col-md-3 mb-2">
                                         <input class="form-control form-control-solid-bg form-control-sm name_lines"
-                                               placeholder="Name Line" type="text" name="name_lines[]"
+                                               placeholder="{{ __('Name Line') }}" type="text" name="name_lines[]"
                                                value="{{$line->name}}"/>
                                     </div>
                                     <div class="col-md-2 mb-2">
                                         <input class="form-control form-control-solid-bg form-control-sm codes"
-                                               placeholder="Code" type="text" name="codes[]" value="{{$line->code}}"/>
+                                               placeholder="{{ __('Code') }}" type="text" name="codes[]" value="{{$line->code}}"/>
                                     </div>
                                     <div class="col-md-3 mb-2">
                                         <select name="categories[]"
                                                 class="form-select form-select-solid-bg form-select-sm mb-2 categories"
                                                 data-control="select2"
-                                                data-placeholder="Select an Storage Category">
+                                                data-placeholder="{{ __('Select an Storage Category') }}">
                                             <option></option>
                                             @foreach($payload->categories as $category)
                                                 <option value="{{ $category->id }}"
@@ -97,7 +97,7 @@
                                         <div class="input-group input-group-sm mb-5">
                                             <input type="number" step=any min="1" class="form-control"
                                                    name="capacities[]"
-                                                   aria-describedby="capacities" placeholder="Capacity"
+                                                   aria-describedby="capacities" placeholder="{{ __('Capacity') }}"
                                                    value="{{$line->capacity}}"/>
                                             <span class="input-group-text" id="capacities">cpm</span>
                                         </div>
@@ -116,7 +116,7 @@
                     <div class="form-group mt-3 text-end px-3">
                         <button type="button" data-repeater-create class="btn btn-sm btn-light-primary">
                             <i class="ki-duotone ki-plus fs-2"></i>
-                            Add Line
+                            {{ __('Add Line') }}
                         </button>
                     </div>
                 </div>
@@ -127,7 +127,7 @@
         </div>
 
         <div class="col-md-12 form-group">
-            <input type="submit" class="btn btn-light-success btn-sm float-end" value="Submit" id="btn-submit">
+            <input type="submit" class="btn btn-light-success btn-sm float-end" value="{{ __('Submit') }}" id="btn-submit">
         </div>
     </div>
 

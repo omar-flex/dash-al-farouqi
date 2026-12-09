@@ -1,7 +1,7 @@
 <x-default-layout>
 
     @section('title')
-        Users
+        {{ __('Users') }}
     @endsection
 
     @section('breadcrumbs')
@@ -25,7 +25,7 @@
                                 <img src="{{ $user->profile_photo_url }}" alt="image"/>
                             @else
                                 <div class="symbol-label fs-3 {{ app(\App\Actions\GetThemeType::class)->handle('bg-light-? text-?', $user->name) }}">
-                                    {{ substr($user->name, 0, 1) }}
+                                    {{ mb_substr($user->name, 0, 1) }}
                                 </div>
                             @endif
                         </div>
@@ -98,13 +98,13 @@
                     <!--end::Summary-->
                     <!--begin::Details toggle-->
                     <div class="d-flex flex-stack fs-4 py-3">
-                        <div class="fw-bold rotate collapsible" data-bs-toggle="collapse" href="#kt_user_view_details" role="button" aria-expanded="false" aria-controls="kt_user_view_details">Details
+                        <div class="fw-bold rotate collapsible" data-bs-toggle="collapse" href="#kt_user_view_details" role="button" aria-expanded="false" aria-controls="kt_user_view_details">{{ __('Details') }}
                             <span class="ms-2 rotate-180">
                                 <i class="ki-duotone ki-down fs-3"></i>
                             </span>
                         </div>
-                        <span data-bs-toggle="tooltip" data-bs-trigger="hover" title="Edit customer details">
-                            <a href="#" class="btn btn-sm btn-light-primary" data-bs-toggle="modal" data-bs-target="#kt_modal_update_details">Edit</a>
+                        <span data-bs-toggle="tooltip" data-bs-trigger="hover" title="{{ __('Edit customer details') }}">
+                            <a href="#" class="btn btn-sm btn-light-primary" data-bs-toggle="modal" data-bs-target="#kt_modal_update_details">{{ __('Edit') }}</a>
                         </span>
                     </div>
                     <!--end::Details toggle-->
@@ -113,28 +113,28 @@
                     <div id="kt_user_view_details" class="collapse show">
                         <div class="pb-5 fs-6">
                             <!--begin::Details item-->
-                            <div class="fw-bold mt-5">Account ID</div>
+                            <div class="fw-bold mt-5">{{ __('Account ID') }}</div>
                             <div class="text-gray-600">ID-45453423</div>
                             <!--begin::Details item-->
                             <!--begin::Details item-->
-                            <div class="fw-bold mt-5">Email</div>
+                            <div class="fw-bold mt-5">{{ __('Email') }}</div>
                             <div class="text-gray-600">
                                 <a href="#" class="text-gray-600 text-hover-primary">info@keenthemes.com</a>
                             </div>
                             <!--begin::Details item-->
                             <!--begin::Details item-->
-                            <div class="fw-bold mt-5">Address</div>
+                            <div class="fw-bold mt-5">{{ __('Address') }}</div>
                             <div class="text-gray-600">101 Collin Street,
                                 <br />Melbourne 3000 VIC
                                 <br />Australia
                             </div>
                             <!--begin::Details item-->
                             <!--begin::Details item-->
-                            <div class="fw-bold mt-5">Language</div>
+                            <div class="fw-bold mt-5">{{ __('Language') }}</div>
                             <div class="text-gray-600">English</div>
                             <!--begin::Details item-->
                             <!--begin::Details item-->
-                            <div class="fw-bold mt-5">Last Login</div>
+                            <div class="fw-bold mt-5">{{ __('Last Login') }}</div>
                             <div class="text-gray-600">05 May 2023, 9:23 pm</div>
                             <!--begin::Details item-->
                         </div>
@@ -266,23 +266,23 @@
             <ul class="nav nav-custom nav-tabs nav-line-tabs nav-line-tabs-2x border-0 fs-4 fw-semibold mb-8">
                 <!--begin:::Tab item-->
                 <li class="nav-item">
-                    <a class="nav-link text-active-primary pb-4 active" data-bs-toggle="tab" href="#kt_user_view_overview_tab">Overview</a>
+                    <a class="nav-link text-active-primary pb-4 active" data-bs-toggle="tab" href="#kt_user_view_overview_tab">{{ __('Overview') }}</a>
                 </li>
                 <!--end:::Tab item-->
                 <!--begin:::Tab item-->
                 <li class="nav-item">
-                    <a class="nav-link text-active-primary pb-4" data-kt-countup-tabs="true" data-bs-toggle="tab" href="#kt_user_view_overview_security">Security</a>
+                    <a class="nav-link text-active-primary pb-4" data-kt-countup-tabs="true" data-bs-toggle="tab" href="#kt_user_view_overview_security">{{ __('Security') }}</a>
                 </li>
                 <!--end:::Tab item-->
                 <!--begin:::Tab item-->
                 <li class="nav-item">
-                    <a class="nav-link text-active-primary pb-4" data-bs-toggle="tab" href="#kt_user_view_overview_events_and_logs_tab">Events & Logs</a>
+                    <a class="nav-link text-active-primary pb-4" data-bs-toggle="tab" href="#kt_user_view_overview_events_and_logs_tab">{{ __('Events & Logs') }}</a>
                 </li>
                 <!--end:::Tab item-->
                 <!--begin:::Tab item-->
                 <li class="nav-item ms-auto">
                     <!--begin::Action menu-->
-                    <a href="#" class="btn btn-primary ps-7" data-kt-menu-trigger="click" data-kt-menu-attach="parent" data-kt-menu-placement="bottom-end">Actions
+                    <a href="#" class="btn btn-primary ps-7" data-kt-menu-trigger="click" data-kt-menu-attach="parent" data-kt-menu-placement="bottom-end">{{ __('Actions') }}
                         <i class="ki-duotone ki-down fs-2 me-0"></i></a>
                     <!--begin::Menu-->
                     <div class="menu menu-sub menu-sub-dropdown menu-column menu-rounded menu-gray-800 menu-state-bg-light-primary fw-semibold py-4 w-250px fs-6" data-kt-menu="true">
@@ -2127,7 +2127,7 @@
                         <div class="card-header border-0">
                             <!--begin::Card title-->
                             <div class="card-title">
-                                <h2>Profile</h2>
+                                <h2>{{ __('Profile') }}</h2>
                             </div>
                             <!--end::Card title-->
                         </div>
@@ -2140,7 +2140,7 @@
                                 <table class="table align-middle table-row-dashed gy-5" id="kt_table_users_login_session">
                                     <tbody class="fs-6 fw-semibold text-gray-600">
                                         <tr>
-                                            <td>Email</td>
+                                            <td>{{ __('Email') }}</td>
                                             <td>smith@kpmg.com</td>
                                             <td class="text-end">
                                                 <button type="button" class="btn btn-icon btn-active-light-primary w-30px h-30px ms-auto" data-bs-toggle="modal" data-bs-target="#kt_modal_update_email">
@@ -2152,7 +2152,7 @@
                                             </td>
                                         </tr>
                                         <tr>
-                                            <td>Password</td>
+                                            <td>{{ __('Password') }}</td>
                                             <td>******</td>
                                             <td class="text-end">
                                                 <button type="button" class="btn btn-icon btn-active-light-primary w-30px h-30px ms-auto" data-bs-toggle="modal" data-bs-target="#kt_modal_update_password">
@@ -2164,7 +2164,7 @@
                                             </td>
                                         </tr>
                                         <tr>
-                                            <td>Role</td>
+                                            <td>{{ __('Role') }}</td>
                                             <td>Administrator</td>
                                             <td class="text-end">
                                                 <button type="button" class="btn btn-icon btn-active-light-primary w-30px h-30px ms-auto" data-bs-toggle="modal" data-bs-target="#kt_modal_update_role">

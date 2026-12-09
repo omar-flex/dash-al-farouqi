@@ -12,29 +12,29 @@
                 <input type="hidden" name="enter_request" value="{{ $payload->enter_request ?? 0 }}">
                 <div class="row">
                     <div class="col-md-4 mb-7">
-                        <label class="fw-semibold fs-6 mb-2">Clearance Company Name</label>
+                        <label class="fw-semibold fs-6 mb-2">{{ __('Clearance Company Name') }}</label>
                         <input type="text" name="company_name" class="form-control form-control-solid-bg mb-2"
                                autocomplete="off"
-                               placeholder="Clearance Company Name"
+                               placeholder="{{ __('Clearance Company Name') }}"
                                @isset($customer) value="{{ $customer->company_name }}" @endisset>
                     </div>
                     <div class="col-md-4 mb-7">
-                        <label class="required fw-semibold fs-6 mb-2">Company Number</label>
-                        <input type="text" name="number" class="form-control form-control-solid-bg mb-2" placeholder="Company Number"
+                        <label class="required fw-semibold fs-6 mb-2">{{ __('Company Number') }}</label>
+                        <input type="text" name="number" class="form-control form-control-solid-bg mb-2" placeholder="{{ __('Company Number') }}"
                                @isset($customer) value="{{ $customer->email }}" @endisset>
                     </div>
                     <div class="col-md-4 mb-2">
-                        <label class="fw-semibold fs-6 mb-2">Phone</label>
+                        <label class="fw-semibold fs-6 mb-2">{{ __('Phone') }}</label>
                         <input type="hidden" name="phone" @isset($customer) value="{{ $customer->phone }}" @endisset>
                         <input type="tel" class="form-control form-control-solid-bg mb-2"
                                autocomplete="off"
-                               placeholder="Phone"
+                               placeholder="{{ __('Phone') }}"
                                id="phone" @isset($customer) value="{{ $customer->phone }}" @endisset>
                     </div>
                 </div>
 
                 <div class="col-md-12 form-group">
-                    <input type="submit" class="btn btn-light-success btn-sm float-end" value="Submit"
+                    <input type="submit" class="btn btn-light-success btn-sm float-end" value="{{ __('Submit') }}"
                            id="btn-submit">
                 </div>
 
@@ -43,7 +43,7 @@
 
     <script>
         $(document).ready(function () {
-            const errorMap = ["Invalid number", "Invalid country code", "Too short", "Too long", "Invalid number"]
+            const errorMap = [@js(__('Invalid number')), @js(__('Invalid country code')), @js(__('Too short')), @js(__('Too long')), @js(__('Invalid number'))]
             let phone = document.querySelector("#phone")
             let iti = window.intlTelInput(phone, {
                 separateDialCode: true,
@@ -68,7 +68,7 @@
                     $('[name="phone"]').val(iti.getNumber(intlTelInput.utils.numberFormat.E164))
                 } else {
                     const errorCode = iti.getValidationError();
-                    const msg = errorMap[errorCode] || "Invalid number";
+                    const msg = errorMap[errorCode] || @js(__('Invalid number'));
                     const error = '<span class="text-danger iti_error"> ' + msg + '</span>'
                     $('#phone').parent().parent().last().append(error)
                 }

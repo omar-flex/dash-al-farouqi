@@ -31,7 +31,7 @@ class UsersDataTable extends DataTable
                 return sprintf('<div class="badge badge-light fw-bold">%s</div>', $user->last_login_at ? $user->last_login_at->diffForHumans() : $user->updated_at->diffForHumans());
             })
             ->editColumn('created_at', function (User $user) {
-                return $user->created_at->format('d M Y, h:i a');
+                return $user->created_at->translatedFormat('d M Y, h:i a');
             })
             ->addColumn('action', function (User $model) {
                 $resource = 'users';
@@ -70,11 +70,11 @@ class UsersDataTable extends DataTable
     {
         return [
             Column::make('DT_RowIndex')->name('id')->title('#')->addClass('text-center'),
-            Column::make('user')->addClass('d-flex align-items-center')->name('name'),
-            Column::make('role')->searchable(false),
-            Column::make('last_login_at')->title('Last Login'),
-            Column::make('created_at')->title('Joined Date')->addClass('text-nowrap'),
-            Column::computed('action')
+            Column::make('user')->addClass('d-flex align-items-center')->name('name')->title(__('User')),
+            Column::make('role')->searchable(false)->title(__('Role')),
+            Column::make('last_login_at')->title(__('Last Login')),
+            Column::make('created_at')->title(__('Joined Date'))->addClass('text-nowrap'),
+            Column::computed('action', __('Action'))
                 ->addClass('text-end text-nowrap')
                 ->exportable(false)
                 ->printable(false)

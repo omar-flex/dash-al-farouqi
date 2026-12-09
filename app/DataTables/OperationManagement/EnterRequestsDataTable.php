@@ -41,10 +41,10 @@ class EnterRequestsDataTable extends DataTable
                    </div> </div>';
             })
             ->editColumn('invoicing_date', function (EnterRequest $model) {
-                return $model->invoicing_date ? Carbon::parse($model->invoicing_date)->format('d M Y') : '---';
+                return $model->invoicing_date ? Carbon::parse($model->invoicing_date)->translatedFormat('d M Y') : '---';
             })
             ->editColumn('date', function (EnterRequest $model) {
-                return $model->date ? Carbon::createFromDate($model->date)->format('d M Y') : '---';
+                return $model->date ? Carbon::createFromDate($model->date)->translatedFormat('d M Y') : '---';
             })
             ->editColumn('total_cost', content: function (EnterRequest $model) {
                 return number_format($model->total_cost, '2');
@@ -63,7 +63,7 @@ class EnterRequestsDataTable extends DataTable
             })
             ->editColumn('status_name', content: function (EnterRequest $model) {
                 $class = app(GetThemeType::class)->handle('bg-light-? text-?', $model->status_name);
-                return '<div class="badge ' . $class . ' fw-bold">' . $model->status_name . '</div>';
+                return '<div class="badge ' . $class . ' fw-bold">' . __($model->status_name) . '</div>';
             })->addColumn('action', function (EnterRequest $model) {
                 $resource = 'enter_requests';
                 $name = $model->bound_number;
@@ -154,39 +154,39 @@ class EnterRequestsDataTable extends DataTable
                 'class' => 'text-center'
             ]),
             $this->configureColumn('bound_number', [
-                'title' => 'Bound Number',
+                'title' => __('Bound Number'),
                 'class' => 'text-center text-dark'
             ]),
             $this->configureColumn('customer_name', [
                 'name' => 'customers.name',
-                'title' => 'Customer Name',
+                'title' => __('Customer Name'),
                 'class' => 'text-center',
                 'visible' => !Auth::user()->hasRole('customer')
             ]),
             $this->configureColumn('net_weight', [
-                'title' => 'Net weight',
+                'title' => __('Net weight'),
                 'class' => 'text-center'
             ]),
             $this->configureColumn('gross_weight', [
-                'title' => 'Gross Weight',
+                'title' => __('Gross Weight'),
                 'class' => 'text-center'
             ]),
             $this->configureColumn('total_cost', [
-                'title' => 'Total Cost',
+                'title' => __('Total Cost'),
                 'class' => 'text-center'
             ]),
             $this->configureColumn('cpm_result', [
-                'title' => 'CPM',
+                'title' => __('CPM'),
                 'class' => 'text-center'
             ]),
             $this->configureColumn('status_name', [
                 'name' => 'enter_request_statuses.name',
-                'title' => 'Stage',
+                'title' => __('Stage'),
                 'class' => 'text-center',
                 'visible' => !Auth::user()->hasRole('customer')
             ]),
             $this->configureColumn('date', [
-                'title' => 'Date',
+                'title' => __('Date'),
                 'class' => 'text-nowrap'
             ])
         ];
@@ -200,7 +200,7 @@ class EnterRequestsDataTable extends DataTable
 
         return [
             $this->configureColumn('invoicing_date', [
-                'title' => 'Invoicing Date',
+                'title' => __('Invoicing Date'),
                 'class' => 'text-nowrap'
             ])
         ];
@@ -211,11 +211,12 @@ class EnterRequestsDataTable extends DataTable
         return [
             $this->configureColumn('product_names', [
                 'name' => 'products.name',
+                'title' => __('Product Names'),
                 'class' => 'text-nowrap',
                 'visible' => false
             ]),
             $this->configureColumn('outbounds_count', [
-                'title' => 'Outbounds',
+                'title' => __('Outbounds'),
                 'class' => 'text-center',
                 'searchable' => false,
                 'orderable' => false
@@ -228,7 +229,7 @@ class EnterRequestsDataTable extends DataTable
         $userCanManageRequests = Auth::user()->canany(['edit_enter_requests', 'delete_enter_requests']);
 
         return [
-            Column::computed('action')
+            Column::computed('action', __('Action'))
                 ->addClass('text-center text-nowrap')
                 ->exportable(false)
                 ->printable(false)

@@ -1,8 +1,8 @@
 <div class="row">
     <div class="col-md-12 mb-7">
-        <label class="required fw-semibold fs-6 mb-2">Cars</label>
+        <label class="required fw-semibold fs-6 mb-2">{{ __('Cars') }}</label>
         <select class="form-select form-select-solid-bg mb-2" id="cars"
-                data-control="select2" data-placeholder="Select an Car">
+                data-control="select2" data-placeholder="{{ __('Select an Car') }}">
             <option></option>
             @foreach($outbound->Cars as $cars )
                 <option value="{{$cars->id}}">
@@ -12,7 +12,7 @@
         </select>
     </div>
     <div class="col-md-12 form-group">
-        <a class="btn btn-light-success btn-sm float-end mx-2" id="submit"> Submit </a>
+        <a class="btn btn-light-success btn-sm float-end mx-2" id="submit"> {{ __('Submit') }} </a>
     </div>
 
 </div>

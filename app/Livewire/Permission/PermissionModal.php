@@ -38,7 +38,7 @@ class PermissionModal extends Component
         // Get the role by name.
         $permission = Permission::where('name', $permission_name)->first();
         if (is_null($permission)) {
-            $this->dispatch('error', 'The selected permission [' . $permission_name . '] is not found');
+            $this->dispatch('error', __('The selected permission [:name] is not found', ['name' => $permission_name]));
             return;
         }
 
@@ -58,7 +58,7 @@ class PermissionModal extends Component
         }
 
         // Emit a success event with a message indicating that the permissions have been updated.
-        $this->dispatch('success', 'Permission updated');
+        $this->dispatch('success', __('Permission updated'));
     }
 
     public function delete($name)
@@ -69,7 +69,7 @@ class PermissionModal extends Component
             $permission->delete();
         }
 
-        $this->dispatch('success', 'Permission deleted');
+        $this->dispatch('success', __('Permission deleted'));
     }
 
     public function hydrate()

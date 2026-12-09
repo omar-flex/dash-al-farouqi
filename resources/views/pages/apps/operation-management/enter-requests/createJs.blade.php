@@ -42,7 +42,7 @@
                                 $('[name="' + index + '"]').parent().append(error);
                             }
                         });
-                        toastr.error('Oops,there were an errors...');
+                        toastr.error(@js(__('Oops,there were an errors...')));
                     } else {
                         toastr.success(data.message);
                         $('#modal').modal('hide');
@@ -79,7 +79,7 @@
                 method: 'get',
                 success: function (data) {
                     $('#customer-modal-body').html(data);
-                    $('#customer-modal-title').text('Add Customer');
+                    $('#customer-modal-title').text(@js(__('Add Customer')));
                     $('#customer-modal').modal('show');
                     $('#formCustomer').submit(function (e) {
                         e.preventDefault();
@@ -114,9 +114,9 @@
                                             }
                                         }
                                     });
-                                    toastr.error('Oops,there were an errors...');
+                                    toastr.error(@js(__('Oops,there were an errors...')));
                                 } else {
-                                    toastr.success('add Successfully');
+                                    toastr.success(@js(__('add Successfully')));
                                     $('#customers option').remove();
                                     $('#customers').append("<option> </option>");
                                     $.each(data, function (index, value) {
@@ -149,7 +149,7 @@
                 method: 'get',
                 success: function (data) {
                     $('#customer-modal-body').html(data);
-                    $('#customer-modal-title').text('Add Clearance Company');
+                    $('#customer-modal-title').text(@js(__('Add Clearance Company')));
                     $('#customer-modal').modal('show');
                     $('#formCompany').submit(function (e) {
                         e.preventDefault();
@@ -184,9 +184,9 @@
                                             }
                                         }
                                     });
-                                    toastr.error('Oops,there were an errors...');
+                                    toastr.error(@js(__('Oops,there were an errors...')));
                                 } else {
-                                    toastr.success('Stored Successfully');
+                                    toastr.success(@js(__('Stored Successfully')));
                                     $('#companies option').remove();
                                     $('#companies').append("<option> </option>");
                                     $.each(data.companies, function (index, value) {
@@ -230,13 +230,13 @@
         $(document).on('click', '.file_remove_btn', function () {
             var id = $(this).attr('id');
             Swal.fire({
-                title: 'Are you sure?',
-                text: "You won't be able to revert this!",
+                title: @js(__('Are you sure?')),
+                text: @js(__("You won't be able to revert this!")),
                 icon: 'warning',
                 showCancelButton: true,
                 confirmButtonColor: '#3085d6',
                 cancelButtonColor: '#d33',
-                confirmButtonText: 'Yes, delete it!'
+                confirmButtonText: @js(__('Yes, delete it!'))
             }).then(function (result) {
                 if (result.value) {
                     $.ajax({
@@ -249,7 +249,7 @@
                             $('#file_' + id).fadeOut('slow', function () {
                                 $('#file_' + id).remove();
                             });
-                            toastr.success('Your File has been removed');
+                            toastr.success(@js(__('Your File has been removed')));
                         },
                         error: function (xhr, ajaxOptions, thrownError) {
                             toastr.error(xhr.status + ' : ' + xhr.responseJSON.exception);

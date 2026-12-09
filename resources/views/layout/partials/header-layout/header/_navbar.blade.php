@@ -52,7 +52,7 @@
                 <img src="{{ \Auth::user()->profile_photo_url }}" alt="user"/>
             @else
                 <div class="symbol-label fs-3 {{ app(\App\Actions\GetThemeType::class)->handle('bg-light-? text-?', Auth::user()->name) }}">
-                    {{ substr(Auth::user()->name, 0, 1) }}
+                    {{ mb_substr(Auth::user()->name, 0, 1) }}
                 </div>
             @endif
         </div>

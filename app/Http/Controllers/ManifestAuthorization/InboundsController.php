@@ -28,8 +28,8 @@ use Illuminate\Validation\ValidationException;
     public function index(InboundsDataTable $dataTable)
     {
         $payload = (object) [
-            'title' => 'Manifest Authorizations Inbounds',
-            'sub_title' => 'Manifest Authorization Inbound',
+            'title' => __('Manifest Authorizations Inbounds'),
+            'sub_title' => __('Manifest Authorization Inbound'),
             'tableId' => 'manifest_authorizations_inbounds_table',
             'formId' => $this->formId,
             'resource' => $this->resource,
@@ -43,7 +43,7 @@ use Illuminate\Validation\ValidationException;
     public function edit(EnterRequest $inbound)
     {
         $payload = (object) [
-            'title' => 'Manifest Authorizations Inbound',
+            'title' => __('Manifest Authorizations Inbound'),
             'formId' => $this->formId,
             'resource' => $this->resource,
             'tableId' => 'manifest_authorizations_inbounds_table',
@@ -60,7 +60,7 @@ use Illuminate\Validation\ValidationException;
     {
         if (! in_array($request->button_clicked, ['btn-approval', 'btn-revision', 'btn-delete'], true)) {
             throw ValidationException::withMessages([
-                'button_clicked' => 'An approval, revision, or delete action is required.',
+                'button_clicked' => __('An approval, revision, or delete action is required.'),
             ]);
         }
 
@@ -72,7 +72,7 @@ use Illuminate\Validation\ValidationException;
 
             if ((int) $lockedInbound->status_id !== EnterRequestStatus::AUTHORIZATION) {
                 throw ValidationException::withMessages([
-                    'inbound' => 'Only an inbound awaiting manifest authorization can be changed here.',
+                    'inbound' => __('Only an inbound awaiting manifest authorization can be changed here.'),
                 ]);
             }
 
@@ -80,13 +80,13 @@ use Illuminate\Validation\ValidationException;
                 $outboundCount = $lockedInbound->Outbounds()->count();
                 if ($outboundCount > 0) {
                     throw ValidationException::withMessages([
-                        'inbound' => "Cannot delete this inbound because it has $outboundCount outbound declaration(s).",
+                        'inbound' => __('Cannot delete this inbound because it has :count outbound declaration(s).', ['count' => $outboundCount]),
                     ]);
                 }
 
                 if ($lockedInbound->WarehouseItems()->exists()) {
                     throw ValidationException::withMessages([
-                        'inbound' => 'Cannot delete this inbound while warehouse stock rows exist.',
+                        'inbound' => __('Cannot delete this inbound while warehouse stock rows exist.'),
                     ]);
                 }
 
@@ -117,6 +117,6 @@ use Illuminate\Validation\ValidationException;
             Storage::disk('public')->delete($paths);
         }
 
-        return response()->json(['message' => 'Modified successfully', 'status' => 200]);
+        return response()->json(['message' => __('Modified successfully'), 'status' => 200]);
     }
 }

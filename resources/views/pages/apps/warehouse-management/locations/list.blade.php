@@ -14,7 +14,7 @@
                     {!! getIcon('magnifier', 'fs-3 position-absolute ms-5') !!}
                     <input type="text" data-kt-user-table-filter="search"
                            class="form-control form-control-solid w-250px ps-13"
-                           placeholder="Search {{$payload->sub_title}}"
+                           placeholder="{{ __('Search :name', ['name' => $payload->sub_title]) }}"
                            id="mySearchInput"/>
                 </div>
             </div>
@@ -22,7 +22,7 @@
                 <div class="d-flex justify-content-end gap-3 w-100" data-kt-user-table-toolbar="base">
                     <div class="w-25">
                         <select class="form-select form-select-solid form-select-sm mb-2 " id="warehouses-filter"
-                                data-control="select2" data-placeholder="Select an Warehouse" data-allow-clear="true">
+                                data-control="select2" data-placeholder="{{ __('Select an Warehouse') }}" data-allow-clear="true">
                             <option></option>
                             @foreach($payload->warehouses as $warehouse)
                                 <option value="{{$warehouse->id}}">{{$warehouse->name}}</option>
@@ -34,7 +34,7 @@
                         <div class="w-15">
                             <a class="btn btn-light-primary btn-sm" id="add">
                                 {!! getIcon('plus', 'fs-2', '', 'i') !!}
-                                Add {{$payload->sub_title}}
+                                {{ __('Add :name', ['name' => $payload->sub_title]) }}
                             </a>
                         </div>
                     @endcan
@@ -54,10 +54,10 @@
         {{ $dataTable->scripts() }}
         <script>
             @can('add_'.$payload->resource)
-            addModal('add', '{{ route('warehouse-management.'.$payload->resource.'.create')}}', 'Add {{$payload->sub_title}}', '{{$payload->formId}}', '{{$payload->tableId}}');
+            addModal('add', '{{ route('warehouse-management.'.$payload->resource.'.create')}}', @js(__('Add :name', ['name' => $payload->sub_title])), '{{$payload->formId}}', '{{$payload->tableId}}');
             @endcan
             @can('edit_'.$payload->resource)
-            editModal('edit_btn', 'warehouse-management/{{$payload->resource}}', 'Edit {{$payload->sub_title}}', '{{$payload->formId}}', '{{$payload->tableId}}')
+            editModal('edit_btn', 'warehouse-management/{{$payload->resource}}', @js(__('Edit :name', ['name' => $payload->sub_title])), '{{$payload->formId}}', '{{$payload->tableId}}')
             @endcan
             @can('delete_'.$payload->resource)
             remove('remove_btn', 'warehouse-management/{{$payload->resource}}', '{{$payload->tableId}}', '{{ csrf_token() }}')
@@ -75,7 +75,7 @@
                         method: 'get',
                         success: function (data) {
                             $('#modal-body').html(data);
-                            $('#modal-title').text('Lines {{$payload->sub_title}}');
+                            $('#modal-title').text(@js(__('Lines :name', ['name' => $payload->sub_title])));
                             $('#modal').modal('show');
                             $('#{{$payload->formId}}').submit(function (e) {
                                 $(".span_error").each(function () {
@@ -114,7 +114,7 @@
                                                     }
                                                 }
                                             });
-                                            toastr.error('Oops,there were an errors...');
+                                            toastr.error(@js(__('Oops,there were an errors...')));
                                         } else {
                                             toastr.success(data.message);
                                             $('#modal').modal('hide');

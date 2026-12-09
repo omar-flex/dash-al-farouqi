@@ -5,12 +5,12 @@
                 <div class="col-2 mb-2 search-wrapper">
                     <input type="text" name="products[]"
                            class="form-control form-control-solid-bg form-control-sm searchInput"
-                           autocomplete="off" placeholder="search...">
+                           autocomplete="off" placeholder="{{ __('search...') }}">
                     <div class="suggestions list-group"></div>
                 </div>
                 <div class="col mb-2">
                     <input class="form-control form-control-solid-bg form-control-sm codes"
-                           placeholder="Barcode" type="text" name="barcodes[]"
+                           placeholder="{{ __('Barcode') }}" type="text" name="barcodes[]"
                            value="{{time() * 1000 + rand(0, 999)}}"/>
                 </div>
                 <div class="col mb-2">
@@ -21,7 +21,7 @@
                     <select name="unit_measures[]"
                             data-control="select2"
                             class="form-select form-select-solid-bg form-select-sm mb-2 unit_measures"
-                            data-placeholder="UoM ">
+                            data-placeholder="{{ __('UoM') }} ">
                         <option></option>
                         @foreach($payload->unitMeasures as $unitMeasure)
                             <option value="{{ $unitMeasure->id }}">
@@ -33,12 +33,12 @@
                 <div class="col-1 mb-2">
                     <input type="number" min="1" class="form-control form-control-sm form-control-solid-bg"
                            name="quantities[]" step="any"
-                           aria-describedby="capacities" placeholder="Qty"/>
+                           aria-describedby="capacities" placeholder="{{ __('Qty') }}"/>
                 </div>
                 <div class="col-1 mb-2">
                     <input type="number" min="1" class="form-control form-control-sm form-control-solid-bg"
                            name="other_quantities[]"
-                           aria-describedby="capacities" placeholder="PCS"/>
+                           aria-describedby="capacities" placeholder="{{ __('PCS') }}"/>
                 </div>
                 <div class="col-md-2 mb-2">
                     <select name="locations[]"
@@ -54,11 +54,11 @@
                 </div>
                 <div class="col mb-2">
                     <input type="text" class="form-control form-control-sm" name="levels[]"
-                           placeholder="Level"/>
+                           placeholder="{{ __('Level') }}"/>
                 </div>
                 <div class="col mb-2">
                     <input type="text" class="form-control form-control-sm" name="pallets[]"
-                           placeholder="Pallet"/>
+                           placeholder="{{ __('Pallet') }}"/>
                 </div>
                 <div class="col mb-2">
                     <button type="button" data-repeater-products-delete
@@ -74,13 +74,13 @@
                     <div class="col-2 mb-2 search-wrapper">
                         <input type="text" name="products[]"
                                class="form-control form-control-solid-bg form-control-sm searchInput"
-                               autocomplete="off" placeholder="search..."
+                               autocomplete="off" placeholder="{{ __('search...') }}"
                                value="{{$item?->product?->name}}" {{$disabled}}>
                         <div class="suggestions list-group"></div>
                     </div>
                     <div class="col mb-2">
                         <input class="form-control form-control-solid-bg form-control-sm codes"
-                               placeholder="Barcode" type="text" name="barcodes[]"
+                               placeholder="{{ __('Barcode') }}" type="text" name="barcodes[]"
                                value="{{$item?->product?->barcode}}"
                                {{$disabled}} title="{{$item?->product?->barcode}}"/>
                     </div>
@@ -94,7 +94,7 @@
                         <select name="unit_measures[]"
                                 data-control="select2"
                                 class="form-select form-select-solid-bg form-select-sm mb-2 unit_measures"
-                                data-placeholder="UoM " {{$disabled}}>
+                                data-placeholder="{{ __('UoM') }} " {{$disabled}}>
                             <option></option>
                             @foreach($payload->unitMeasures as $unitMeasure)
                                 <option value="{{ $unitMeasure->id }}"
@@ -108,13 +108,13 @@
                         <input type="number" min="1"
                                class="form-control form-control-sm form-control-solid-bg"
                                name="quantities[]" id="quantities" step="any"
-                               aria-describedby="capacities" placeholder="Qty"
+                               aria-describedby="capacities" placeholder="{{ __('Qty') }}"
                                value="{{$item?->quantity}}" {{$disabled}} title="{{$item?->quantity}}"/>
                     </div>
                     <div class="col-1 mb-2">
                         <input type="number" min="1" class="form-control form-control-sm form-control-solid-bg"
                                name="other_quantities[]"
-                               aria-describedby="capacities" placeholder="PCS"
+                               aria-describedby="capacities" placeholder="{{ __('PCS') }}"
                                value="{{$item?->other_quantity}}" {{$disabled}} title="{{$item?->other_quantity}}"/>
                     </div>
                     <div class="col-md-2 mb-2">
@@ -132,11 +132,11 @@
                     </div>
                     <div class="col mb-2">
                         <input type="text" class="form-control form-control-sm" name="levels[]"
-                               placeholder="Level" value="{{$item?->level}}" {{$disabled}} title="{{$item?->level}}"/>
+                               placeholder="{{ __('Level') }}" value="{{$item?->level}}" {{$disabled}} title="{{$item?->level}}"/>
                     </div>
                     <div class="col mb-2">
                         <input type="text" class="form-control form-control-sm" name="pallets[]"
-                               placeholder="Pallet" value="{{$item?->pallet}}"
+                               placeholder="{{ __('Pallet') }}" value="{{$item?->pallet}}"
                                {{$disabled}} title="{{$item?->pallet}}"/>
                     </div>
                     @if(!$disabled)

@@ -24,13 +24,13 @@
         @csrf
         <div class="card-header mt-6">
             <div class="card-title flex-column">
-                <h2 class="mb-1"> Product item with Locations</h2>
+                <h2 class="mb-1"> {{ __('Product item with Locations') }}</h2>
             </div>
             <div class="card-toolbar">
                 @if(!$disabled)
-                    <input type="submit" class="btn btn-light-success btn-sm float-end mx-2" value="save"
+                    <input type="submit" class="btn btn-light-success btn-sm float-end mx-2" value="{{ __('save') }}"
                            id="btn-submit">
-                    <input type="submit" class="btn btn-light-warning btn-sm float-end" value="Save as Draft"
+                    <input type="submit" class="btn btn-light-warning btn-sm float-end" value="{{ __('Save as Draft') }}"
                            id="btn-draft">
                 @endif
             </div>
@@ -38,39 +38,39 @@
         <div class="card-body p-9 pt-4">
             <div class="row px-3">
                 <div class="col-2 mb-3">
-                    <label class="fw-semibold fs-7 mb-3  @if(!$disabled) required @endif" title="Product">
-                        Product </label>
+                    <label class="fw-semibold fs-7 mb-3  @if(!$disabled) required @endif" title="{{ __('Product') }}">
+                        {{ __('Product') }} </label>
                 </div>
                 <div class="col mb-3">
-                    <label class="fw-semibold fs-7 mb-2  @if(!$disabled) required @endif" title="Lot number">
-                        Barcode </label>
+                    <label class="fw-semibold fs-7 mb-2  @if(!$disabled) required @endif" title="{{ __('Lot number') }}">
+                        {{ __('Barcode') }} </label>
                 </div>
                 <div class="col mb-3">
-                    <label class="fw-semibold fs-7 mb-2" title="Batch Number"> BN </label>
+                    <label class="fw-semibold fs-7 mb-2" title="{{ __('Batch Number') }}"> BN </label>
                 </div>
                 <div class="col mb-3">
-                    <label class="fw-semibold fs-7 mb-2  @if(!$disabled) required @endif" title="Unit of Measure">
-                        UoM </label>
+                    <label class="fw-semibold fs-7 mb-2  @if(!$disabled) required @endif" title="{{ __('Unit of Measure') }}">
+                        {{ __('UoM') }} </label>
                 </div>
                 <div class="col-1 mb-3">
-                    <label class="fw-semibold fs-7 mb-2  @if(!$disabled) required @endif" title="Quantity">Qty</label>
+                    <label class="fw-semibold fs-7 mb-2  @if(!$disabled) required @endif" title="{{ __('Quantity') }}">{{ __('Qty') }}</label>
                 </div>
                 <div class="col-1 mb-3">
-                    <label class="fw-semibold fs-7 mb-2" title="Other Quantity">Other Qty</label>
+                    <label class="fw-semibold fs-7 mb-2" title="{{ __('Other Quantity') }}">{{ __('Other Qty') }}</label>
                 </div>
                 <div class="col-md-2 mb-3">
                     <label class="fw-semibold fs-7 mb-2  @if(!$disabled) required @endif"
-                           title="Location">WH-H-L</label>
+                           title="{{ __('Location') }}">WH-H-L</label>
                 </div>
                 <div class="col mb-3">
-                    <label class="fw-semibold fs-7 mb-2" title="Level">Level</label>
+                    <label class="fw-semibold fs-7 mb-2" title="{{ __('Level') }}">{{ __('Level') }}</label>
                 </div>
                 <div class="col mb-3">
-                    <label class="fw-semibold fs-7 mb-2" title="Pallet">Pallet</label>
+                    <label class="fw-semibold fs-7 mb-2" title="{{ __('Pallet') }}">{{ __('Pallet') }}</label>
                 </div>
                 @if(!$disabled)
                     <div class="col mb-3">
-                        <label class="fw-semibold fs-7 mb-2" title="Remove">Remove</label>
+                        <label class="fw-semibold fs-7 mb-2" title="{{ __('Remove') }}">{{ __('Remove') }}</label>
                     </div>
                 @endif
 
@@ -80,7 +80,7 @@
                 <div class="form-group mt-3 text-end px-3">
                     <button type="button" data-repeater-products-create class="btn btn-sm btn-light-primary">
                         <i class="ki-duotone ki-plus fs-2"></i>
-                        Add Line
+                        {{ __('ui.add_item_line') }}
                     </button>
                 </div>
             @endif
@@ -220,17 +220,17 @@
                 $("#btn-submit,#btn-draft").prop("disabled", true)
                 if (clickedButton === 'btn-submit') {
                     Swal.fire({
-                        title: 'Are you sure?',
-                        html: "<span> You won't be able to <span class='text-danger'> Manifest Validation! </span> </span>",
+                        title: @js(__('Are you sure?')),
+                        html: '<span> ' + @js(__("You won't be able to :step", ['step' => "<span class='text-danger'> ".__('Manifest Validation').'! </span>'])) + ' </span>',
                         icon: 'warning',
                         showCancelButton: true,
                         confirmButtonColor: '#3085d6',
                         cancelButtonColor: '#d33',
-                        confirmButtonText: 'Yes, change it!'
+                        confirmButtonText: @js(__('Yes, change it!'))
                     }).then(function (result) {
                         if (result.value) {
                             if (sumQuantities() !== {{$enterRequest->quantity_packages}}) {
-                                toastr.error('Quantity Product (' + sumQuantities() + ') Must equal packages Count ({{$enterRequest->quantity_packages}})')
+                                toastr.error(@js(__('Quantity Product (:sum) Must equal packages Count (:count)', ['count' => $enterRequest->quantity_packages])).replace(':sum', sumQuantities()))
                                 $("#btn-submit,#btn-draft").prop("disabled", false)
                                 return false;
                             }
@@ -269,7 +269,7 @@
                                                 }
                                             }
                                         });
-                                        toastr.error('Oops,there were an errors...');
+                                        toastr.error(@js(__('Oops,there were an errors...')));
                                     } else {
                                         //$('#product_items').empty().append(data.html)
                                         toastr.success(data.message);
@@ -322,7 +322,7 @@
                                         }
                                     }
                                 });
-                                toastr.error('Oops,there were an errors...');
+                                toastr.error(@js(__('Oops,there were an errors...')));
                             } else {
                                 //$('#product_items').empty().append(data.html)
                                 toastr.success(data.message);

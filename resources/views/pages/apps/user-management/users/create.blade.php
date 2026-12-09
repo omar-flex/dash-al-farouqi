@@ -10,29 +10,29 @@
                 @csrf
                 <div class="row">
                     <div class="col-md-6 mb-7">
-                        <label class="required fw-semibold fs-6 mb-2">Full Name</label>
+                        <label class="required fw-semibold fs-6 mb-2">{{ __('Full Name') }}</label>
                         <input type="text" name="name" class="form-control form-control-solid-bg mb-2"
-                               placeholder="Full Name" @isset($user) value="{{ $user->name }}" @endisset>
+                               placeholder="{{ __('Full Name') }}" @isset($user) value="{{ $user->name }}" @endisset>
                     </div>
                     <div class="col-md-6 mb-7">
-                        <label class="required fw-semibold fs-6 mb-2">Email</label>
+                        <label class="required fw-semibold fs-6 mb-2">{{ __('Email') }}</label>
                         <input type="text" name="email" class="form-control form-control-solid-bg mb-2"
                                placeholder="example@domain.com" autocomplete="off"
                                @isset($user) value="{{ $user->email }}" @endisset>
                     </div>
                     <div class="col-md-6 mb-7">
                         <label class="required fw-semibold fs-6 mb-2"> @if( !isset($user))
-                                Password
+                                {{ __('Password') }}
                             @else
-                                Change Password
+                                {{ __('Change Password') }}
                             @endif</label>
                         <input type="password" name="password" class="form-control form-control-solid-bg mb-2"
                                placeholder="************" autocomplete="off">
                     </div>
                     <div class="col-md-6 mb-7">
-                        <label class="required fw-semibold fs-6 mb-2">Role</label>
+                        <label class="required fw-semibold fs-6 mb-2">{{ __('Role') }}</label>
                         <select id="select2_role" class="form-select form-select-solid" name="role_id"
-                                data-placeholder="Select a Role">
+                                data-placeholder="{{ __('Select a Role') }}">
                             <option></option>
                             @foreach($roles as $role)
                                 <option value="{{$role->id}}" class="text-capitalize"
@@ -43,7 +43,7 @@
                 </div>
 
                 <div class="col-md-12 mt-5 form-group">
-                    <input type="submit" class="btn btn-light-success btn-sm float-end" value="Submit"
+                    <input type="submit" class="btn btn-light-success btn-sm float-end" value="{{ __('Submit') }}"
                            id="btn-submit">
                 </div>
 

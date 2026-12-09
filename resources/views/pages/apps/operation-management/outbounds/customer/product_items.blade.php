@@ -7,21 +7,21 @@
 @endphp
 <div class="card">
     <div class="card-header">
-        <div class="card-title"> Product Items</div>
+        <div class="card-title"> {{ __('Product Items') }}</div>
     </div>
     <div class="card-body">
         <div class="table-responsive">
             <table class="table table-rounded table-bordered text-center table-striped">
                 <thead>
                 <tr class="fw-semibold fs-7 py-4">
-                    <th class="text-primary">Product</th>
-                    <th class="text-primary">UoM</th>
-                    <th class="text-primary">Qty</th>
-                    <th class="text-primary">Other Qty</th>
-                    <th class="text-primary">Customs Tariff</th>
-                    <th class="text-primary">Customs Value</th>
-                    <th class="text-primary">Gross Weight</th>
-                    <th class="text-primary">Net Weight</th>
+                    <th class="text-primary">{{ __('Product') }}</th>
+                    <th class="text-primary">{{ __('UoM') }}</th>
+                    <th class="text-primary">{{ __('Qty') }}</th>
+                    <th class="text-primary">{{ __('Other Qty') }}</th>
+                    <th class="text-primary">{{ __('Customs Tariff') }}</th>
+                    <th class="text-primary">{{ __('Customs Value') }}</th>
+                    <th class="text-primary">{{ __('Gross Weight') }}</th>
+                    <th class="text-primary">{{ __('Net Weight') }}</th>
                 </tr>
                 </thead>
                 <tbody>
@@ -40,7 +40,7 @@
                 </tbody>
                 <tfoot>
                 <tr class="fw-bold fs-8">
-                    <td colspan="2" class="text-danger">Total</td>
+                    <td colspan="2" class="text-danger">{{ __('Total') }}</td>
                     <td class="text-danger">{{ number_format($total_qty,4) }}</td>
                     <td class="text-danger">{{ number_format($total_other_qty,4) }}</td>
                     <td class="text-danger">---</td>

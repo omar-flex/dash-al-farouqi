@@ -66,6 +66,19 @@ class Theme
     }
 
     /**
+     * Remove an HTML attribute by scope
+     *
+     * @param $scope
+     * @param $name
+     *
+     * @return void
+     */
+    function removeHtmlAttribute($scope, $name)
+    {
+        unset(self::$htmlAttributes[$scope][$name]);
+    }
+
+    /**
      * Add HTML class by scope
      *
      * @param $scope
@@ -230,8 +243,13 @@ class Theme
      */
     function extendCssFilename($path)
     {
-        if ($this->isRtlDirection()) {
-            $path = str_replace('.css', '.rtl.css', $path);
+        if ($this->isRtlDirection() && str_ends_with($path, '.css') && !str_ends_with($path, '.rtl.css')) {
+            $rtlPath = substr($path, 0, -4).'.rtl.css';
+
+            // Only swap when the theme ships an RTL build of this stylesheet.
+            if (file_exists(public_path($rtlPath))) {
+                return $rtlPath;
+            }
         }
 
         return $path;
@@ -266,7 +284,13 @@ class Theme
     {
         $content = '';
 
-        foreach (config('settings.KT_THEME_ASSETS.fonts') as $url) {
+        $fonts = config('settings.KT_THEME_ASSETS.fonts');
+
+        if ($this->isRtlDirection()) {
+            $fonts = array_merge($fonts, config('settings.KT_THEME_ASSETS.fonts_rtl', []));
+        }
+
+        foreach ($fonts as $url) {
             $content .= sprintf('<link rel="stylesheet" href="%s">', asset($url));
         }
 
@@ -351,7 +375,7 @@ class Theme
             $vendors = config('settings.KT_THEME_VENDORS.'.$vendor);
             if (isset($vendors[$type])) {
                 foreach ($vendors[$type] as $path) {
-                    $files[] = $path;
+                    $files[] = $type === 'css' ? $this->extendCssFilename($path) : $path;
                 }
             }
         }

@@ -68,13 +68,13 @@ class CustomersDataTable extends DataTable
     {
         return [
             Column::make('DT_RowIndex')->name('id')->title('#')->addClass('text-center'),
-            Column::make('name')->addClass('d-flex align-items-center')->name('name'),
-            Column::make('national_number')->addClass('text-center'),
-            Column::make('tax_number')->addClass('text-center'),
-            Column::make('company_name')->addClass('text-center'),
-            Column::make('inbounds_count')->searchable(false)->orderable(false)->addClass('text-center')->title('Inbounds'),
-            Column::make('outbounds_count')->searchable(false)->orderable(false)->addClass('text-center')->title('Outbounds'),
-            Column::computed('action')
+            Column::make('name')->addClass('d-flex align-items-center')->name('name')->title(__('Name')),
+            Column::make('national_number')->addClass('text-center')->title(__('National Number')),
+            Column::make('tax_number')->addClass('text-center')->title(__('Tax Number')),
+            Column::make('company_name')->addClass('text-center')->title(__('Company Name')),
+            Column::make('inbounds_count')->searchable(false)->orderable(false)->addClass('text-center')->title(__('Inbounds')),
+            Column::make('outbounds_count')->searchable(false)->orderable(false)->addClass('text-center')->title(__('Outbounds')),
+            Column::computed('action', __('Action'))
                 ->addClass('text-center text-nowrap')
                 ->exportable(false)
                 ->printable(false)

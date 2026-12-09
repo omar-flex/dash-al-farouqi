@@ -22,13 +22,13 @@
         @csrf
         <div class="card-header mt-6">
             <div class="card-title flex-column">
-                <h2 class="mb-1"> Validation Product Item</h2>
+                <h2 class="mb-1"> {{ __('Validation Product Item') }}</h2>
             </div>
             <div class="card-toolbar">
                 @if(!$disabled)
-                    <input type="submit" class="btn btn-light-success btn-sm float-end mx-2" value="save"
+                    <input type="submit" class="btn btn-light-success btn-sm float-end mx-2" value="{{ __('save') }}"
                            id="btn-submit">
-                    <input type="submit" class="btn btn-light-warning btn-sm float-end" value="Save as Draft"
+                    <input type="submit" class="btn btn-light-warning btn-sm float-end" value="{{ __('Save as Draft') }}"
                            id="btn-draft">
                 @endif
             </div>
@@ -36,29 +36,28 @@
         <div class="card-body p-9 pt-4">
             <div class="row px-3">
                 <div class="col-2 mb-3">
-                    <label class="fw-semibold fs-7 mb-3" title="Product"> Product </label>
+                    <label class="fw-semibold fs-7 mb-3" title="{{ __('Product') }}"> {{ __('Product') }} </label>
                 </div>
                 <div class="col-1 mb-3">
-                    <label class="fw-semibold fs-7 mb-2" title="Unit of Measure"> UoM </label>
+                    <label class="fw-semibold fs-7 mb-2" title="{{ __('Unit of Measure') }}"> {{ __('UoM') }} </label>
                 </div>
                 <div class="col-1 mb-3">
-                    <label class="fw-semibold fs-7 mb-2" title="Quantity">Quantity</label>
+                    <label class="fw-semibold fs-7 mb-2" title="{{ __('Quantity') }}">{{ __('Quantity') }}</label>
                 </div>
                 <div class="col-1 mb-3">
-                    <label class="fw-semibold fs-7 mb-2" title="Other Quantity">Other Qty</label>
+                    <label class="fw-semibold fs-7 mb-2" title="{{ __('Other Quantity') }}">{{ __('Other Qty') }}</label>
                 </div>
                 <div class="col mb-3">
-                    <label class="fw-semibold fs-7 mb-2  @if(!$disabled) required @endif" title="Customs Tariff Code">Customs Tariff
-                        Code</label>
+                    <label class="fw-semibold fs-7 mb-2  @if(!$disabled) required @endif" title="{{ __('Customs Tariff Code') }}">{{ __('Customs Tariff Code') }}</label>
                 </div>
                 <div class="col mb-3">
-                    <label class="fw-semibold fs-7 mb-2 @if(!$disabled) required @endif" title="Customs Value">Customs Value</label>
+                    <label class="fw-semibold fs-7 mb-2 @if(!$disabled) required @endif" title="{{ __('Customs Value') }}">{{ __('Customs Value') }}</label>
                 </div>
                 <div class="col mb-3">
-                    <label class="fw-semibold fs-7 mb-2 @if(!$disabled) required @endif" title="Gross Weight">Gross Weight</label>
+                    <label class="fw-semibold fs-7 mb-2 @if(!$disabled) required @endif" title="{{ __('Gross Weight') }}">{{ __('Gross Weight') }}</label>
                 </div>
                 <div class="col mb-3">
-                    <label class="fw-semibold fs-7 mb-2 @if(!$disabled) required @endif" title="Net Weight">Net Weight</label>
+                    <label class="fw-semibold fs-7 mb-2 @if(!$disabled) required @endif" title="{{ __('Net Weight') }}">{{ __('Net Weight') }}</label>
                 </div>
 
             </div>
@@ -108,27 +107,27 @@
                 $("#btn-submit,#btn-draft").prop("disabled", true)
                 if (clickedButton === 'btn-submit') {
                     Swal.fire({
-                        title: 'Are you sure?',
-                        html: "<span> You won't be able to <span class='text-danger'> Manifest Authorization! </span> </span>",
+                        title: @js(__('Are you sure?')),
+                        html: '<span> ' + @js(__("You won't be able to :step", ['step' => "<span class='text-danger'> ".__('Manifest Authorization').'! </span>'])) + ' </span>',
                         icon: 'warning',
                         showCancelButton: true,
                         confirmButtonColor: '#3085d6',
                         cancelButtonColor: '#d33',
-                        confirmButtonText: 'Yes, change it!'
+                        confirmButtonText: @js(__('Yes, change it!'))
                     }).then(function (result) {
                         if (result.value) {
                              if (sumCustomValue() !== {{$enterRequest->total_cost}}){
-                                toastr.error('Sum Customs Value (' + sumCustomValue() + ') Must Equal Customs Value Sum ({{$enterRequest->total_cost}})')
+                                toastr.error(@js(__('Sum Customs Value (:sum) Must Equal Customs Value Sum (:total)', ['total' => $enterRequest->total_cost])).replace(':sum', sumCustomValue()))
                                 $("#btn-submit,#btn-draft").prop("disabled", false)
                                 return false;
                             }
                             if (sumGrossWeight() !== {{$enterRequest->gross_weight}}){
-                                toastr.error('Sum Gross Weight (' + sumGrossWeight() + ') Must Equal Gross Weight Sum ({{$enterRequest->gross_weight}})')
+                                toastr.error(@js(__('Sum Gross Weight (:sum) Must Equal Gross Weight Sum (:total)', ['total' => $enterRequest->gross_weight])).replace(':sum', sumGrossWeight()))
                                 $("#btn-submit,#btn-draft").prop("disabled", false)
                                 return false;
                             }
                             if (sumNetWeight() !== {{$enterRequest->net_weight}}){
-                                toastr.error('Sum Net Weight (' + sumNetWeight() + ') Must Equal Net Weight Sum ({{$enterRequest->net_weight}})')
+                                toastr.error(@js(__('Sum Net Weight (:sum) Must Equal Net Weight Sum (:total)', ['total' => $enterRequest->net_weight])).replace(':sum', sumNetWeight()))
                                 $("#btn-submit,#btn-draft").prop("disabled", false)
                                 return false;
                             }
@@ -166,7 +165,7 @@
                                                 }
                                             }
                                         });
-                                        toastr.error('Oops,there were an errors...');
+                                        toastr.error(@js(__('Oops,there were an errors...')));
                                     } else {
                                         toastr.success(data.message);
                                         location.reload(true);
@@ -218,7 +217,7 @@
                                         }
                                     }
                                 });
-                                toastr.error('Oops,there were an errors...');
+                                toastr.error(@js(__('Oops,there were an errors...')));
                             } else {
                                 toastr.success(data.message);
                                 location.reload(true);

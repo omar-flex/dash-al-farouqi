@@ -11,36 +11,36 @@
                 @csrf
                 <div class="row">
                     <div class="col-md-6 mb-7">
-                        <label class="required fw-semibold fs-6 mb-2">Location Name</label>
+                        <label class="required fw-semibold fs-6 mb-2">{{ __('Location Name') }}</label>
                         <input type="text" name="location_name" class="form-control form-control-solid-bg mb-2"
                                autocomplete="off"
-                               placeholder="Location Name"
+                               placeholder="{{ __('Location Name') }}"
                                @isset($location) value="{{ $location->name }}" @endisset>
                     </div>
                     <div class="col-md-6 mb-7">
-                        <label class="required fw-semibold fs-6 mb-2">Location Code</label>
+                        <label class="required fw-semibold fs-6 mb-2">{{ __('Location Code') }}</label>
                         <input type="text" name="code" class="form-control form-control-solid-bg mb-2"
                                autocomplete="off"
-                               placeholder="Location Code"
+                               placeholder="{{ __('Location Code') }}"
                                @isset($location) value="{{ $location->code }}" @endisset>
                     </div>
                     <div class="col-md-6 mb-7">
-                        <label class="required fw-semibold fs-6 mb-2">Side</label>
+                        <label class="required fw-semibold fs-6 mb-2">{{ __('Side') }}</label>
                         <select name="position" class="form-select form-select-solid mb-2" id="positions"
-                                data-control="select2" data-placeholder="Select an Side">
+                                data-control="select2" data-placeholder="{{ __('Select an Side') }}">
                             <option></option>
                             <option value="R" @if(isset($location) && $location->position == 'R') selected @endif>
-                                Right
+                                {{ __('Right') }}
                             </option>
                             <option value="L" @if(isset($location) && !$location->position == 'L') selected @endif>
-                                Left
+                                {{ __('Left') }}
                             </option>
                         </select>
                     </div>
                     <div class="col-md-6 mb-7">
-                        <label class="required fw-semibold fs-6 mb-2">Warehouse</label>
+                        <label class="required fw-semibold fs-6 mb-2">{{ __('Warehouse') }}</label>
                         <select name="warehouse_id" class="form-select form-select-solid mb-2" id="warehouses"
-                                data-control="select2" data-placeholder="Select an Warehouse">
+                                data-control="select2" data-placeholder="{{ __('Select an Warehouse') }}">
                             <option></option>
                             @foreach($payload->warehouses as $warehouse )
                                 <option value="{{$warehouse->id}}"
@@ -53,7 +53,7 @@
                 </div>
 
                 <div class="col-md-12 form-group">
-                    <input type="submit" class="btn btn-light-success btn-sm float-end" value="Submit"
+                    <input type="submit" class="btn btn-light-success btn-sm float-end" value="{{ __('Submit') }}"
                            id="btn-submit">
                 </div>
 

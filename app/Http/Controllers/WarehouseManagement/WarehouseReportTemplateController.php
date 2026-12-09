@@ -31,7 +31,7 @@ class WarehouseReportTemplateController extends Controller
         );
 
         return response()->json([
-            'message' => 'Template saved.',
+            'message' => __('Template saved.'),
             'template' => $template->only(['id', 'name', 'columns']),
         ]);
     }
@@ -45,7 +45,7 @@ class WarehouseReportTemplateController extends Controller
 
         $template->delete();
 
-        return response()->json(['message' => 'Template deleted.']);
+        return response()->json(['message' => __('Template deleted.')]);
     }
 
     private function authorizeReport(): void

@@ -3,6 +3,7 @@
 namespace App\DataTables\Auth;
 
 use Illuminate\Database\Eloquent\Builder as QueryBuilder;
+use Illuminate\Support\Js;
 use Spatie\Permission\Models\Permission;
 use Yajra\DataTables\EloquentDataTable;
 use Yajra\DataTables\Html\Builder as HtmlBuilder;
@@ -27,7 +28,7 @@ class PermissionsDataTable extends DataTable
                 return view('pages/apps.user-management.permissions.columns._assign-to', compact('roles'));
             })
             ->editColumn('created_at', function (Permission $permission) {
-                return $permission->created_at->format('d M Y, h:i a');
+                return $permission->created_at->translatedFormat('d M Y, h:i a');
             })
             ->addColumn('actions', function (Permission $permission) {
                 return view('pages/apps.user-management.permissions.columns._actions', compact('permission'));
@@ -56,7 +57,7 @@ class PermissionsDataTable extends DataTable
             ->addTableClass('table align-middle table-row-dashed fs-6 gy-5 dataTable no-footer text-gray-600 fw-semibold')
             ->setTableHeadClass('text-start text-muted fw-bold fs-7 text-uppercase gs-0')
             ->orderBy(0)
-            ->drawCallback("function() {" . file_get_contents(resource_path('views/pages/apps/user-management/permissions/columns/_draw-scripts.js')) . "}");
+            ->drawCallback("function() {" . $this->drawScriptTexts() . file_get_contents(resource_path('views/pages/apps/user-management/permissions/columns/_draw-scripts.js')) . "}");
     }
 
     /**
@@ -65,14 +66,26 @@ class PermissionsDataTable extends DataTable
     public function getColumns(): array
     {
         return [
-            Column::make('name'),
-            Column::make('assigned_to'),
-            Column::make('created_at')->addClass('text-nowrap'),
-            Column::computed('actions')
+            Column::make('name')->title(__('Name')),
+            Column::make('assigned_to')->title(__('Assigned To')),
+            Column::make('created_at')->addClass('text-nowrap')->title(__('Created At')),
+            Column::computed('actions', __('Actions'))
                 ->addClass('text-end text-nowrap')
                 ->exportable(false)
                 ->printable(false),
         ];
+    }
+
+    /**
+     * Translated texts for the row draw script, exposed to it as `i18n`.
+     */
+    protected function drawScriptTexts(): string
+    {
+        return 'const i18n = ' . Js::from([
+            'confirmRemove' => __('Are you sure you want to remove?'),
+            'yes' => __('Yes'),
+            'no' => __('No'),
+        ]) . ';';
     }
 
     /**

@@ -20,7 +20,7 @@
                         <a class="nav-link text-active-primary pb-4 @if($outbound->status_id == \App\Models\OutboundStatus::CAR_CHECK) active @endif"
                            data-bs-toggle="tab" href="#car_check_tab" aria-selected="true" role="tab">
                             <i class="fa-sharp-duotone fa-solid fa-truck-container fa-lg fa-flip-horizontal "></i>
-                            <strong>({{$outbound->quantity_car}})</strong> Upcoming Cars
+                            <strong>({{$outbound->quantity_car}})</strong> {{ __('Upcoming Cars') }}
                         </a>
                     </li>
                     <li class="nav-item" role="presentation">
@@ -29,7 +29,7 @@
                            href="#products_tab" data-kt-initialized="1" aria-selected="false" role="tab"
                            tabindex="-1">
                             <i class="fa-sharp-duotone fa-solid fa-container-storage fa-lg"></i>
-                            <strong>({{number_format($outbound->quantity_packages,3)}})</strong> Release Packages
+                            <strong>({{number_format($outbound->quantity_packages,3)}})</strong> {{ __('Release Packages') }}
                         </a>
                     </li>
                     @if( in_array($outbound->status_id,[ \App\Models\OutboundStatus::VALIDATION,\App\Models\OutboundStatus::AUTHORIZATION,\App\Models\OutboundStatus::NEED_REVISION,\App\Models\OutboundStatus::APPROVED]))
@@ -40,7 +40,7 @@
                                tabindex="-1">
                                 <i class="fa-sharp-duotone fa-solid fa-ballot-check fa-lg"></i>
                                 <strong>( {{number_format($outbound?->OutboundWarehouseItems?->count() )}} )</strong>
-                                Manifest Validation
+                                {{ __('Manifest Validation') }}
                             </a>
                         </li>
                     @endif

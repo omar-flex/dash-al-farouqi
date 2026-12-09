@@ -4,23 +4,23 @@
 
         <div class="text-center mb-11">
             <h1 class="text-gray-900 fw-bolder mb-3">
-                Sign In
+                {{ __('Sign In') }}
             </h1>
         </div>
 
         <div class="fv-row mb-8">
-            <input type="text" placeholder="Email" name="email" autocomplete="off" class="form-control bg-transparent"/>
+            <input type="text" placeholder="{{ __('Email') }}" name="email" autocomplete="off" class="form-control bg-transparent"/>
         </div>
 
         <div class="fv-row mb-3">
-            <input type="password" placeholder="Password" name="password" autocomplete="off"
+            <input type="password" placeholder="{{ __('Password') }}" name="password" autocomplete="off"
                    class="form-control bg-transparent"/>
         </div>
 
 
         <div class="d-grid mb-10">
             <button type="submit" id="btn-submit" class="btn btn-primary">
-                @include('partials/general/_button-indicator', ['label' => 'Sign In'])
+                @include('partials/general/_button-indicator', ['label' => __('Sign In')])
             </button>
         </div>
     </form>
@@ -49,7 +49,7 @@
                 processData: false,
                 success: function () {
                     Swal.fire({
-                        text: "You have successfully logged in!",
+                        text: @js(__('You have successfully logged in!')),
                         icon: "success",
                         showConfirmButton: false,
                         timer: 1500,
@@ -66,7 +66,7 @@
                     });
                     Swal.fire({
                         icon: 'error',
-                        title: 'Oops,there were an errors...',
+                        title: @js(__('Oops,there were an errors...')),
                     })
                 }
             });
