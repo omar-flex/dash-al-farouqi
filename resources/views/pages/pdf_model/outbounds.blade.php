@@ -169,9 +169,9 @@
     </div>
 
     <div class="d-flex justify-content-between align-items-center mb-4"
-         style="width: 500px; margin:auto; margin-top:50px ">
-        <h3 class="fw-bold">م . دائرة الجمارك</h3>
-        <h3 class="fw-bold">م . الهيئة المستثمرة</h3>
+         style="width: 800px; max-width: 100%; margin:auto; margin-top:50px ">
+        <h3 class="fw-bold">مندوب دائرة الجمارك</h3>
+        <h3 class="fw-bold">مندوب الهيئة المستثمرة</h3>
     </div>
 
 

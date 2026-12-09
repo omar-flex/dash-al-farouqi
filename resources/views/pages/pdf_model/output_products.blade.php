@@ -9,6 +9,29 @@
         body {
             font-family: Arial, sans-serif;
         }
+
+        .print-bordered th,
+        .print-bordered td {
+            border: 1px solid #555 !important;
+            vertical-align: middle;
+        }
+
+        .print-bordered th {
+            background-color: #f1f1f1 !important;
+            -webkit-print-color-adjust: exact;
+            print-color-adjust: exact;
+        }
+
+        .info-table {
+            table-layout: fixed;
+        }
+
+        .info-table th,
+        .info-table td {
+            padding: 6px 8px;
+            font-size: 14px;
+            text-align: start;
+        }
     </style>
 </head>
 <body class="container container-xxl mt-2" style="max-width: 1800px">
@@ -35,32 +58,42 @@
         <h5 class="fw-bold">نموذج إخراج بضاعة</h5>
     </div>
 
-    <table class="table table-bordered mt-3 text-center">
-        <thead>
-        <tr>
-            <th>اسم الشركة المالكة للبضاعة (الجهة الخاصة)</th>
-            <th>رقم الايداع</th>
-            <th>الرقم الضريبي</th>
-            <th>رقم البيان الجمركي</th>
-            <th>تاريخ البيان</th>
-            <th>اسم شركة التخليص</th>
-        </tr>
-        </thead>
+    <table class="table print-bordered info-table mt-3">
+        <colgroup>
+            <col style="width: 25%">
+            <col style="width: 25%">
+            <col style="width: 25%">
+            <col style="width: 25%">
+        </colgroup>
         <tbody>
         <tr>
-            <td>{{ $outbound->EnterRequest?->Customer?->name }}</td>
+            <th colspan="2">اسم الشركة المالكة للبضاعة (الجهة الخاصة)</th>
+            <td colspan="2">{{ $outbound->EnterRequest?->Customer?->name }}</td>
+        </tr>
+        <tr>
+            <th>رقم الايداع</th>
             <td>{{ $outbound->EnterRequest?->bound_number }}</td>
+            <th>الرقم الضريبي</th>
             <td>{{ $outbound->EnterRequest?->Customer?->tax_number }}</td>
+        </tr>
+        <tr>
+            <th>رقم البيان الجمركي</th>
             <td>{{ $outbound->outbound_number }}</td>
+            <th>تاريخ البيان</th>
             <td>{{\Illuminate\Support\Carbon::parse($outbound->manifest_date)->format('Y/m/d')}}</td>
+        </tr>
+        <tr>
+            <th>اسم شركة التخليص</th>
             <td>{{ $outbound->EnterRequest?->Company?->name }}</td>
+            <th>تاريخ الإخراج</th>
+            <td>{{\Illuminate\Support\Carbon::parse($outbound->date)->format('Y/m/d')}}</td>
         </tr>
         </tbody>
     </table>
 
     <h4 class="mb-2 fw-bold" style="color:#0c5cc3">تفاصيل البضاعة:</h4>
 
-    <table class="table table-bordered mt-3 text-center">
+    <table class="table print-bordered mt-3 text-center">
         <thead>
         <tr>
             <th>رقم</th>
@@ -78,36 +111,12 @@
                 <td>{{$item->WarehouseItem?->Product?->name}}</td>
                 <td>{{ $item->WarehouseItem->Product?->UnitMeasure?->name }}</td>
                 <td>{{ $item->quantity }}</td>
-                <td>{{ $item->gross_weight }}</td>
-                <td>{{ $item->net_weight }}</td>
+                <td>@if(filled($item->gross_weight)){{ $item->gross_weight }} كغم@endif</td>
+                <td>@if(filled($item->net_weight)){{ $item->net_weight }} كغم@endif</td>
             </tr>
         @endforeach
         </tbody>
     </table>
-
-    <h4 class="mb-2 fw-bold" style="color:#0c5cc3">بيانات الإخراج:</h4>
-    <div>
-        <div class="mb-2"> نوع وسيلة النقل: شاحنة / حاوية / أخرى</div>
-        <div class="mb-2">رقم وسيلة النقل: ....................................................</div>
-        <div class="mb-2">اسم السائق: ....................................................</div>
-        <div class="mb-2">رقم هوية السائق: ....................................................</div>
-        <div class="mb-2">
-            <span> تاريخ الإخراج: </span>
-            <span class="mx-2"> {{\Illuminate\Support\Carbon::parse($outbound->date)->format('Y/m/d')}} </span>
-        </div>
-        <div class="mb-2">
-            <span> سبب الإخراج: </span>
-            <span class="fw-bold"> @if($outbound->manifest_type_number == 4)
-                    إخراج نهائي
-                @elseif($outbound->manifest_type_number == 3)
-                    إعادة تصدير
-                @elseif($outbound->manifest_type_number == 8)
-                    تحويل جمركي
-                @else
-                    آخر
-                @endif </span>
-        </div>
-    </div>
 
     <h4 class="my-2 fw-bold" style="color:#0c5cc3">التعهد:</h4>
 
@@ -119,6 +128,7 @@
                 بوندد الشرقية تحت إشراف الجمارك ووفقاً للإجراءات القانونية، وتتحمل الشركة كامل المسؤولية المالية او
                 القانونية وخلافه عن البضاعة المستلمه .
             </div>
+            <p class="fw-bold fs-5 text-decoration-underline mt-3 mb-0">تم استلام البضاعة أعلاه كاملة وخالية من العيوب.</p>
         </div>
        <div class="col-4 mt-5">
            <div class="mb-2 fw-bold">توقيع ممثل الشركة:</div>

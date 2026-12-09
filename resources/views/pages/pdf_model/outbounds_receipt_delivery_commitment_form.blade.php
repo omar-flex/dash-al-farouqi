@@ -63,22 +63,21 @@
     </p>
 
     <div class="signature-box row mt-5">
-        <div class="col-md-3 col-sm-3">
+        <div class="col-3">
             <p>الاسم: <span class="line"></span></p>
         </div>
-        <p>
-        <div class="col-sm-3">
-            <p>الرقم الوطني: <span class="line"></span></p>
+        <div class="w-100 mb-3"></div>
+        <div class="col-3">
+            <p>رقم الهاتف: <span class="line"></span></p>
         </div>
-        <p>
-        <div class="col-sm-3">
-            <p> رقم الهاتف: <span class="line"></span></p>
-        </div>
-        <p>
-        <div class="col-sm-3">
+        <div class="w-100 mb-3"></div>
+        <div class="col-3">
             <p>التوقيع: <span class="line"></span></p>
         </div>
-
+        <div class="w-100 mb-3"></div>
+        <div class="col-3">
+            <p>التاريخ: <span class="fw-bold" dir="ltr">{{ now()->format('Y-m-d') }}</span></p>
+        </div>
     </div>
 
 </div>
