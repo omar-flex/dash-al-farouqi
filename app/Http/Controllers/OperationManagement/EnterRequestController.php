@@ -629,6 +629,14 @@ use Illuminate\Validation\ValidationException;
         return view('pages.pdf_model.receipt_delivery_commitment_form', compact('enterRequest'));
     }
 
+    /** Colour card that identifies an inbound deposit in the warehouse. */
+    public function depositCard($id)
+    {
+        $enterRequest = EnterRequest::with('Customer', 'Warehouse')->findOrFail($id);
+
+        return view('pages.pdf_model.deposit_card', compact('enterRequest'));
+    }
+
     public function getLocations()
     {
         $locations = [];

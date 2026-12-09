@@ -244,6 +244,12 @@
                                 <i class="fa-sharp-duotone fa-solid fa-file-download fa-sm text-danger"></i>
                                 Receipt and Delivery Commitment Form
                             </a>
+                            <a class="cursor-pointer ms-6"
+                               href="{{route('operation-management.enter_requests.deposit-card',$enterRequest)}}"
+                               target="_blank">
+                                <i class="fa-sharp-duotone fa-solid fa-id-card fa-sm text-warning"></i>
+                                Deposit ID Card
+                            </a>
                         </div>
                         <div class="col-md-4 mb-3">
                             <div class="form-check form-check-sm">
