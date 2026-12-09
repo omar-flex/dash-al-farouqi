@@ -1,0 +1,384 @@
+/*
+ * Dashboard warehouse map. Everything is scoped to .wm-root.
+ * Chrome (text, hairlines, surfaces) follows the theme's gray scale, so it flips with dark mode.
+ * Data colours are fixed here: one blue ramp for "how full", and a reserved red for "over capacity".
+ */
+.wm-root {
+    /* Occupancy ramp, light to dark = emptier to fuller. Each step carries the ink that reads on it. */
+    --wm-c1: #86b6ef;
+    --wm-c1-ink: #0b0b0b;
+    --wm-c2: #3987e5;
+    --wm-c2-ink: #ffffff;
+    --wm-c3: #1c5cab;
+    --wm-c3-ink: #ffffff;
+    --wm-c4: #0d366b;
+    --wm-c4-ink: #ffffff;
+    --wm-critical: #d03b3b;
+    --wm-good: #0ca30c;
+    --wm-meter: #2a78d6;
+    --wm-meter-track: #cde2fb;
+
+    --wm-surface: var(--bs-body-bg);
+    --wm-floor: var(--bs-gray-100);
+    --wm-vacant: var(--bs-gray-200);
+    --wm-hairline: var(--bs-gray-300);
+    --wm-muted: var(--bs-gray-600);
+    --wm-ink-2: var(--bs-gray-700);
+    --wm-ink: var(--bs-gray-900);
+
+    position: relative;
+}
+
+/* On a dark surface the ramp runs the other way: fuller is lighter, emptier recedes into the surface. */
+[data-bs-theme=dark] .wm-root {
+    --wm-c1: #184f95;
+    --wm-c1-ink: #ffffff;
+    --wm-c2: #2a78d6;
+    --wm-c2-ink: #ffffff;
+    --wm-c3: #6da7ec;
+    --wm-c3-ink: #0b0b0b;
+    --wm-c4: #b7d3f6;
+    --wm-c4-ink: #0b0b0b;
+    --wm-meter: #3987e5;
+    --wm-meter-track: #104281;
+}
+
+/* A line's level sets the fill for whatever shape draws it: plan cell, 3D block, thumbnail or legend swatch. */
+.wm-root .wm-b1 { --wm-fill: var(--wm-c1); --wm-fill-ink: var(--wm-c1-ink); }
+.wm-root .wm-b2 { --wm-fill: var(--wm-c2); --wm-fill-ink: var(--wm-c2-ink); }
+.wm-root .wm-b3 { --wm-fill: var(--wm-c3); --wm-fill-ink: var(--wm-c3-ink); }
+.wm-root .wm-b4 { --wm-fill: var(--wm-c4); --wm-fill-ink: var(--wm-c4-ink); }
+.wm-root .wm-over { --wm-fill: var(--wm-critical); --wm-fill-ink: #ffffff; }
+.wm-root .wm-empty { --wm-fill: var(--wm-vacant); --wm-fill-ink: var(--wm-muted); }
+.wm-root .wm-off { --wm-fill: transparent; --wm-fill-ink: var(--wm-muted); }
+
+/* While a filter change is loading, keep the previous picture in place, dimmed. */
+.wm-live { transition: opacity .15s ease; }
+.wm-root.is-loading .wm-live { opacity: .45; }
+
+.wm-note {
+    padding: 8px 12px;
+    border-radius: 6px;
+    background: var(--wm-floor);
+    color: var(--wm-ink-2);
+    font-size: 12px;
+}
+
+/* ---- Summary tiles ---- */
+.wm-kpis {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+    gap: 1.25rem;
+    min-height: 118px;
+}
+.wm-kpi-label { color: var(--wm-muted); font-size: 12px; font-weight: 600; }
+.wm-kpi-value {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin: 8px 0 6px;
+    color: var(--wm-ink);
+    font-size: 26px;
+    font-weight: 700;
+    line-height: 1.1;
+}
+.wm-kpi-value i { font-size: 18px; }
+.wm-kpi-sub { color: var(--wm-muted); font-size: 12px; }
+.wm-kpi .wm-meter { margin-bottom: 8px; }
+.wm-status-critical { color: var(--wm-critical); }
+.wm-status-good { color: var(--wm-good); }
+
+.wm-meter {
+    display: block;
+    height: 6px;
+    border-radius: 3px;
+    background: var(--wm-meter-track);
+    overflow: hidden;
+}
+.wm-meter > span {
+    display: block;
+    height: 100%;
+    border-radius: 3px;
+    background: var(--wm-meter);
+}
+
+/* ---- Segmented toggles (colour by / view) ---- */
+.wm-seg {
+    position: relative;
+    display: inline-flex;
+    padding: 3px;
+    border-radius: 8px;
+    background: var(--wm-floor);
+}
+.wm-seg input { position: absolute; opacity: 0; pointer-events: none; }
+.wm-seg label {
+    margin: 0;
+    padding: 5px 12px;
+    border-radius: 6px;
+    color: var(--wm-muted);
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    user-select: none;
+}
+.wm-seg label:hover { color: var(--wm-ink); }
+.wm-seg input:checked + label {
+    background: var(--wm-surface);
+    color: var(--wm-ink);
+    box-shadow: 0 1px 2px rgba(0, 0, 0, .12);
+}
+.wm-seg input:focus-visible + label { outline: 2px solid var(--bs-primary); outline-offset: 1px; }
+.wm-rotate { display: inline-flex; gap: 6px; }
+.wm-rotate[hidden] { display: none; }
+
+/* ---- Stage ---- */
+.wm-stage { min-height: 360px; overflow-x: auto; }
+.wm-stage svg { display: block; width: 100%; min-width: 520px; height: auto; margin-inline: auto; }
+.wm-stage svg text { font-family: inherit; }
+/* Codes and figures keep their reading order on an Arabic page: "<1%" must not turn into "1%>". */
+.wm-stage svg .wm-axis,
+.wm-stage svg .wm-value { direction: ltr; }
+[dir="rtl"] .wm-aisle-label { letter-spacing: 0; }
+.wm-message {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    min-height: 360px;
+    color: var(--wm-muted);
+    font-size: 13px;
+    text-align: center;
+}
+
+.wm-axis {
+    fill: var(--wm-muted);
+    font-size: 11px;
+    font-weight: 600;
+    text-anchor: middle;
+    dominant-baseline: central;
+}
+.wm-aisle { fill: var(--wm-floor); }
+.wm-aisle-label {
+    fill: var(--wm-muted);
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: .14em;
+    text-anchor: middle;
+    dominant-baseline: central;
+    text-transform: uppercase;
+}
+.wm-door { fill: var(--wm-meter); }
+.wm-door-label {
+    fill: var(--wm-ink-2);
+    font-size: 10px;
+    font-weight: 700;
+    text-anchor: middle;
+    dominant-baseline: central;
+}
+.wm-slab { fill: var(--wm-floor); }
+.wm-slab-side { fill: var(--wm-hairline); }
+.wm-iso .wm-aisle { fill: var(--wm-surface); }
+
+.wm-cell,
+.wm-tile,
+.wm-face {
+    fill: var(--wm-fill);
+    stroke: transparent;
+    stroke-width: 1.5;
+    stroke-linejoin: round;
+}
+.wm-off .wm-cell,
+.wm-off .wm-tile { stroke: var(--wm-hairline); stroke-width: 1; }
+/* The two side faces of a block are darkened so the three faces read as a solid. */
+.wm-shade { fill: #000000; pointer-events: none; }
+.wm-shade-l { fill-opacity: .14; }
+.wm-shade-r { fill-opacity: .3; }
+.wm-value {
+    fill: var(--wm-fill-ink);
+    font-size: 12px;
+    font-weight: 600;
+    text-anchor: middle;
+    dominant-baseline: central;
+    pointer-events: none;
+}
+/* "Over capacity" never relies on red alone: the cell also carries this mark. */
+.wm-badge { pointer-events: none; }
+.wm-badge circle { fill: #ffffff; }
+.wm-badge text {
+    fill: var(--wm-critical);
+    font-size: 10px;
+    font-weight: 800;
+    text-anchor: middle;
+    dominant-baseline: central;
+}
+/* Outline of a full line, shown around the hovered or selected block. */
+.wm-ghost {
+    fill: none;
+    stroke: var(--wm-ink-2);
+    stroke-width: 1;
+    stroke-linejoin: round;
+    opacity: 0;
+    pointer-events: none;
+}
+
+.wm-bin { cursor: pointer; outline: none; transition: opacity .15s ease; }
+.wm-bin:hover .wm-cell,
+.wm-bin:hover .wm-tile,
+.wm-bin:hover .wm-face,
+.wm-bin:focus-visible .wm-cell,
+.wm-bin:focus-visible .wm-tile,
+.wm-bin:focus-visible .wm-face,
+.wm-bin.is-selected .wm-cell,
+.wm-bin.is-selected .wm-tile,
+.wm-bin.is-selected .wm-face { stroke: var(--wm-ink); }
+.wm-bin:hover .wm-ghost,
+.wm-bin:focus-visible .wm-ghost,
+.wm-bin.is-selected .wm-ghost { opacity: .75; }
+.wm-bin.is-selected .wm-cell,
+.wm-bin.is-selected .wm-tile,
+.wm-bin.is-selected .wm-face { stroke-width: 2.5; }
+.wm-stage .is-dim { opacity: .14; }
+
+/* ---- Table view ---- */
+.wm-table { max-height: 560px; overflow: auto; }
+.wm-table thead th {
+    position: sticky;
+    top: 0;
+    background: var(--wm-surface);
+    color: var(--wm-muted);
+    font-weight: 600;
+    white-space: nowrap;
+}
+.wm-row { cursor: pointer; outline: none; }
+.wm-row:hover td,
+.wm-row:focus-visible td { background: var(--wm-floor); }
+.wm-row.is-selected td { background: var(--bs-primary-light); }
+.wm-num { text-align: end; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.wm-level { display: inline-flex; align-items: center; gap: 8px; }
+
+/* ---- Legend ---- */
+.wm-legend {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 4px;
+    margin-top: 16px;
+    color: var(--wm-ink-2);
+    font-size: 12px;
+}
+.wm-legend-title { margin-inline-end: 8px; color: var(--wm-ink); font-weight: 600; }
+.wm-legend-item {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 4px 8px;
+    border: 1px solid transparent;
+    border-radius: 6px;
+    background: none;
+    color: inherit;
+    font: inherit;
+    cursor: pointer;
+}
+.wm-legend-item:hover { background: var(--wm-floor); }
+.wm-legend-item[aria-pressed=true] {
+    border-color: var(--wm-ink-2);
+    background: var(--wm-floor);
+    color: var(--wm-ink);
+}
+.wm-legend-count { color: var(--wm-muted); font-variant-numeric: tabular-nums; }
+.wm-swatch {
+    display: inline-grid;
+    flex: none;
+    place-items: center;
+    width: 14px;
+    height: 14px;
+    border-radius: 3px;
+    background: var(--wm-fill);
+    color: var(--wm-fill-ink);
+    font-size: 10px;
+    font-style: normal;
+    font-weight: 800;
+    line-height: 1;
+}
+.wm-swatch.wm-empty,
+.wm-swatch.wm-off { box-shadow: inset 0 0 0 1px var(--wm-hairline); }
+
+/* ---- Warehouse list ---- */
+.wm-nav {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    max-height: 640px;
+    padding: 0 8px;
+    overflow-y: auto;
+}
+.wm-nav-item {
+    display: grid;
+    grid-template-columns: 72px minmax(0, 1fr);
+    align-items: center;
+    gap: 12px;
+    width: 100%;
+    padding: 10px;
+    border: 0;
+    border-radius: 8px;
+    background: none;
+    color: inherit;
+    text-align: start;
+}
+.wm-nav-item:hover { background: var(--wm-floor); }
+.wm-nav-item:focus-visible { outline: 2px solid var(--bs-primary); outline-offset: -2px; }
+.wm-nav-item.is-active { background: var(--bs-primary-light); }
+.wm-nav-item.is-quiet .wm-thumb,
+.wm-nav-item.is-quiet .wm-nav-body { opacity: .5; }
+.wm-thumb { width: 72px; height: 44px; }
+.wm-thumb rect { fill: var(--wm-fill); }
+.wm-thumb .wm-off { stroke: var(--wm-hairline); stroke-width: .5; }
+.wm-nav-body { display: flex; flex-direction: column; gap: 5px; min-width: 0; }
+.wm-nav-head { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
+.wm-nav-code {
+    overflow: hidden;
+    color: var(--wm-ink);
+    font-size: 13px;
+    font-weight: 700;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+.wm-nav-value { color: var(--wm-ink); font-size: 13px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.wm-nav-meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 2px 10px;
+    color: var(--wm-muted);
+    font-size: 11px;
+}
+.wm-flag { display: inline-flex; align-items: center; gap: 4px; color: var(--wm-ink-2); white-space: nowrap; }
+.wm-flag i { color: var(--wm-critical); font-size: 10px; }
+
+/* ---- Tooltip ---- */
+.wm-tooltip {
+    position: absolute;
+    z-index: 20;
+    min-width: 200px;
+    max-width: 280px;
+    padding: 10px 12px;
+    border-radius: 8px;
+    background: var(--bs-gray-900);
+    box-shadow: 0 8px 24px rgba(0, 0, 0, .2);
+    color: var(--bs-body-bg);
+    font-size: 12px;
+    line-height: 1.45;
+    pointer-events: none;
+}
+.wm-tip-title { font-weight: 600; opacity: .75; }
+.wm-tip-lead { display: flex; align-items: baseline; gap: 6px; margin: 2px 0 6px; }
+.wm-tip-lead strong { font-size: 20px; font-weight: 700; line-height: 1.2; }
+.wm-tip-state { display: flex; align-items: center; gap: 6px; margin-bottom: 6px; font-weight: 600; }
+.wm-tip-row { display: flex; justify-content: space-between; gap: 16px; }
+.wm-tip-row span:first-child { opacity: .75; }
+.wm-tip-row span:last-child { font-weight: 600; font-variant-numeric: tabular-nums; text-align: end; }
+.wm-tip-hint { margin-top: 6px; opacity: .6; }
+
+@media (max-width: 1199.98px) {
+    .wm-nav { max-height: 260px; }
+}

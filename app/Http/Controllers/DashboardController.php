@@ -6,14 +6,14 @@ use App\Models\EnterRequest;
 use App\Models\EnterRequestStatus;
 use App\Models\Outbound;
 use App\Models\OutboundStatus;
+use App\Models\StorageCategory;
 use App\Models\Warehouse;
-use Carbon\Carbon;
+use App\Services\Inventory\WarehouseMapReport;
 use Illuminate\Support\Facades\Auth;
-use Illuminate\Support\Facades\DB;
 
 class DashboardController extends Controller
 {
-    public function index()
+    public function index(WarehouseMapReport $warehouseMapReport)
     {
 
         if (Auth::user()->hasRole('customer')) {
@@ -30,8 +30,13 @@ class DashboardController extends Controller
             return view('pages.dashboards.index', compact('enterRequestCount', 'outboundCount'));
         }
 
-        $warehouses = Warehouse::with(['locations.lines'])->get();
+        // The map shows every customer's stock, so it follows the warehouse report permission.
+        $warehouseMap = Auth::user()->can('warehouses_report') ? [
+            'warehouses' => Warehouse::get(['id', 'code'])->sortBy('code', SORT_NATURAL | SORT_FLAG_CASE)->values(),
+            'customers' => $warehouseMapReport->customers(),
+            'categories' => StorageCategory::orderBy('name')->get(['id', 'name']),
+        ] : null;
 
-        return view('pages.dashboards.index', compact('warehouses'));
+        return view('pages.dashboards.index', compact('warehouseMap'));
     }
 }

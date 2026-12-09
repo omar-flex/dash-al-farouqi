@@ -14,6 +14,7 @@ use App\Http\Controllers\ProductController;
 use App\Http\Controllers\WarehouseManagement\LocationController;
 use App\Http\Controllers\WarehouseManagement\ProductTraceabilityController;
 use App\Http\Controllers\WarehouseManagement\WarehouseController;
+use App\Http\Controllers\WarehouseManagement\WarehouseMapController;
 use App\Http\Controllers\WarehouseManagement\WarehouseReportTemplateController;
 use App\Models\EnterRequest;
 use App\Services\Inventory\InventoryAuditor;
@@ -52,6 +53,14 @@ Route::middleware(['auth'])->group(function () {
     Route::get('/', [DashboardController::class, 'index']);
 
     Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
+
+    Route::name('dashboard.warehouse-map.')
+        ->prefix('dashboard/warehouse-map')
+        ->group(function () {
+            Route::get('/', [WarehouseMapController::class, 'data'])->name('data');
+            Route::get('products', [WarehouseMapController::class, 'products'])->name('products');
+            Route::get('lines/{line}', [WarehouseMapController::class, 'line'])->name('line');
+        });
 
     Route::resource('customers', CustomerController::class);
     Route::resource('companies', CompanyController::class);
