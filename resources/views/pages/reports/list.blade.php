@@ -74,7 +74,7 @@
                 </div>
 
                 <div class="col-1">
-                    <a class="btn btn-light-primary btn-sm mt-8" id="submit"> {{ __('ui.show_report') }} </a>
+                    <a class="btn btn-light-primary btn-sm mt-8 text-nowrap" id="submit"> {{ __('ui.show_report') }} </a>
                 </div>
 
             </div>
