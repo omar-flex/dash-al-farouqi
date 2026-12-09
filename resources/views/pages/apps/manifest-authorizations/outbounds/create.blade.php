@@ -6,98 +6,103 @@
     @csrf
     <div class="row">
         <div class="col-md-3 mb-3">
-            <label class="fw-semibold mb-2 text-gray-600">Outbound Number</label>
+            <label class="fw-semibold mb-2 text-gray-600">{{ __('Outbound Number') }}</label>
             <a class="input-group input-group-sm mb-5 fw-bold text-primary" target="_blank"
                href="{{route('operation-management.outbounds.show',$outbound->id)}}">{{$outbound->outbound_number }} </a>
         </div>
+        @php $inbounds = $outbound->inbounds(); @endphp
         <div class="col-md-3 mb-3">
-            <label class="fw-semibold mb-2 text-gray-600">InBound Number</label>
-            <a class="input-group input-group-sm mb-5 fw-bold text-primary" target="_blank"
-               href="{{route('operation-management.enter_requests.show',$outbound->EnterRequest->id)}}">{{$outbound->EnterRequest->bound_number }} </a>
+            <label class="fw-semibold mb-2 text-gray-600">{{ __('InBound Number') }}</label>
+            <div class="mb-5">
+                @foreach($inbounds as $inbound)
+                    <a class="d-block fw-bold text-primary" target="_blank"
+                       href="{{route('operation-management.enter_requests.show', $inbound->id)}}">{{ $inbound->bound_number }} </a>
+                @endforeach
+            </div>
         </div>
 
         <div class="col-md-3 mb-3">
-            <label class="fw-semibold mb-2 text-gray-600">Customer</label>
+            <label class="fw-semibold mb-2 text-gray-600">{{ __('Customer') }}</label>
             <div
-                class="input-group input-group-sm mb-5 fw-bold ">{{$outbound->EnterRequest?->Customer?->name }} </div>
+                class="input-group input-group-sm mb-5 fw-bold ">{{ $inbounds->first()?->Customer?->name }} </div>
         </div>
         <div class="col-md-3 mb-3">
-            <label class="fw-semibold mb-2 text-gray-600">Company</label>
+            <label class="fw-semibold mb-2 text-gray-600">{{ __('Company') }}</label>
             <div
-                class="input-group input-group-sm mb-5 fw-bold ">{{$outbound->EnterRequest?->Company?->name }} </div>
+                class="input-group input-group-sm mb-5 fw-bold ">{{ $inbounds->map(fn ($inbound) => $inbound->Company?->name)->filter()->unique()->implode(' / ') }} </div>
         </div>
         <div class="col-md-3 mb-3">
-            <label class="fw-semibold mb-2 text-gray-600">Manifest Date</label>
+            <label class="fw-semibold mb-2 text-gray-600">{{ __('Manifest Date') }}</label>
             <div
-                class="input-group input-group-sm mb-5 fw-bold ">{{$outbound->manifest_date ? \Illuminate\Support\Carbon::parse($outbound->manifest_date)->format('d M Y') : '----'}} </div>
+                class="input-group input-group-sm mb-5 fw-bold ">{{$outbound->manifest_date ? \Illuminate\Support\Carbon::parse($outbound->manifest_date)->translatedFormat('d M Y') : '----'}} </div>
         </div>
 
     </div>
-    <label class="fw-bolder mb-2 fs-3 text-info">Manifest Info</label>
+    <label class="fw-bolder mb-2 fs-3 text-info">{{ __('Manifest Info') }}</label>
     <div class="row">
         <div class="col-md-3 mb-3">
-            <label class="fw-semibold mb-2">Quantity of Packages</label>
+            <label class="fw-semibold mb-2">{{ __('Quantity of Packages') }}</label>
             <input disabled class="form-control form-control-solid-bg form-control-sm mb-2"
                    value="{{number_format($outbound->quantity_packages) }}">
         </div>
         <div class="col-md-3 mb-3">
-            <label class="fw-semibold mb-2">Total Cost</label>
+            <label class="fw-semibold mb-2">{{ __('Total Cost') }}</label>
             <input disabled class="form-control form-control-solid-bg form-control-sm mb-2"
                    value="{{number_format($outbound->total_cost) }}">
         </div>
         <div class="col-md-3 mb-3">
-            <label class=" fw-semibold  mb-2">Gross weight</label>
+            <label class=" fw-semibold  mb-2">{{ __('Gross weight') }}</label>
             <div class="input-group input-group-sm  mb-5">
                 <input class="form-control form-control-solid-bg form-control-sm" disabled
                        value="{{number_format($outbound->gross_weight)  }}">
-                <span class="input-group-text" id="inputGroup-sizing-default">kg</span>
+                <span class="input-group-text" id="inputGroup-sizing-default">{{ __('kg') }}</span>
             </div>
         </div>
         <div class="col-md-3 mb-3">
-            <label class=" fw-semibold  mb-2">Net weight</label>
+            <label class=" fw-semibold  mb-2">{{ __('Net weight') }}</label>
             <div class="input-group input-group-sm  mb-5">
                 <input class="form-control form-control-solid-bg form-control-sm" disabled
                        value="{{number_format($outbound->net_weight)  }}">
-                <span class="input-group-text" id="inputGroup-sizing-default">kg</span>
+                <span class="input-group-text" id="inputGroup-sizing-default">{{ __('kg') }}</span>
             </div>
         </div>
     </div>
 
-    <label class="fw-bolder mb-2 fs-3 text-danger">System Manifest Info</label>
+    <label class="fw-bolder mb-2 fs-3 text-danger">{{ __('System Manifest Info') }}</label>
     <div class="row">
         <div class="col-md-3 mb-3">
-            <label class="fw-semibold mb-2">Quantity of Packages</label>
+            <label class="fw-semibold mb-2">{{ __('Quantity of Packages') }}</label>
             <input disabled class="form-control form-control-solid-bg form-control-sm mb-2"
                    value="{{number_format($outbound->OutboundWarehouseItems()->sum('quantity')) }}">
         </div>
         <div class="col-md-3 mb-3">
-            <label class="fw-semibold mb-2">Total Cost</label>
+            <label class="fw-semibold mb-2">{{ __('Total Cost') }}</label>
             <input disabled class="form-control form-control-solid-bg form-control-sm mb-2"
                    value="{{number_format($outbound->OutboundWarehouseItems->sum('custom_value'))  }}">
         </div>
         <div class="col-md-3 mb-3">
-            <label class=" fw-semibold  mb-2">Gross weight</label>
+            <label class=" fw-semibold  mb-2">{{ __('Gross weight') }}</label>
             <div class="input-group input-group-sm  mb-5">
                 <input class="form-control form-control-solid-bg form-control-sm" disabled
                        value="{{number_format($outbound->OutboundWarehouseItems->sum('gross_weight'))  }}">
-                <span class="input-group-text" id="inputGroup-sizing-default">kg</span>
+                <span class="input-group-text" id="inputGroup-sizing-default">{{ __('kg') }}</span>
             </div>
         </div>
         <div class="col-md-3 mb-3">
-            <label class=" fw-semibold  mb-2">Net weight</label>
+            <label class=" fw-semibold  mb-2">{{ __('Net weight') }}</label>
             <div class="input-group input-group-sm  mb-5">
                 <input class="form-control form-control-solid-bg form-control-sm" disabled
                        value="{{number_format($outbound->OutboundWarehouseItems->sum('net_weight'))  }}">
-                <span class="input-group-text" id="inputGroup-sizing-default">kg</span>
+                <span class="input-group-text" id="inputGroup-sizing-default">{{ __('kg') }}</span>
             </div>
         </div>
     </div>
     <div class="row">
         <div class="col-md-12 form-group">
-            <input type="submit" class="btn btn-light-success btn-sm float-end" value="Approval" id="btn-approval">
-            <input type="submit" class="btn btn-light-info btn-sm float-end mx-2" value="Needs Revision"
+            <input type="submit" class="btn btn-light-success btn-sm float-end" value="{{ __('Approval') }}" id="btn-approval">
+            <input type="submit" class="btn btn-light-info btn-sm float-end mx-2" value="{{ __('Needs Revision') }}"
                    id="btn-revision">
-            <input type="submit" class="btn btn-light-danger btn-sm float-end mx-2" value="Delete" id="btn-delete">
+            <input type="submit" class="btn btn-light-danger btn-sm float-end mx-2" value="{{ __('Delete') }}" id="btn-delete">
         </div>
     </div>
 </form>
@@ -142,7 +147,7 @@
                                 $('[name="' + index + '"]').parent().append(error);
                             }
                         });
-                        toastr.error('Oops,there were an errors...');
+                        toastr.error(@js(__('Oops,there were an errors...')));
                     } else {
                         toastr.success(data.message);
                         $('#modal').modal('hide');

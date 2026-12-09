@@ -54,7 +54,7 @@
         <h5 class="fw-bold">نموذج استلام بيان</h5>
     </div>
     <p>
-        أقر أنا الموقع أدناه …………………………………… وأحمل الرقم الوطني  ……………… وتفويضًا عن   <span class="fw-bold">{{$outbound->EnterRequest?->company?->name}}</span>، أني قد استلمت البيان رقم
+        أقر أنا الموقع أدناه …………………………………… وأحمل الرقم الوطني  ……………… وتفويضًا عن   <span class="fw-bold">{{ $outbound->inbounds()->map(fn ($inbound) => $inbound->Company?->name)->filter()->unique()->implode(' / ') }}</span>، أني قد استلمت البيان رقم
         <span dir="ltr" class="fw-bold">{{$outbound->outbound_number}}</span>.
     </p>
 

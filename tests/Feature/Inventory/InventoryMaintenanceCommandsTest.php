@@ -50,6 +50,7 @@ class InventoryMaintenanceCommandsTest extends TestCase
             'outbound_warehouse_items',
             'outbound_cars',
             'warehouse_items',
+            'outbound_enter_request',
             'outbounds',
             'outbound_statuses',
             'enter_requests',
@@ -119,6 +120,53 @@ class InventoryMaintenanceCommandsTest extends TestCase
         $this->assertSame(1, $report['summary']['by_code']['negative_ledger_other_quantity']);
         $this->assertFalse($report['summary']['constraints_ready']);
         $this->assertGreaterThanOrEqual(5, $report['summary']['constraint_blocker_count']);
+    }
+
+    public function test_audit_accepts_stock_from_any_inbound_linked_to_the_outbound(): void
+    {
+        DB::table('enter_requests')->insert([['id' => 11], ['id' => 12]]);
+        [$outbound, $car] = $this->outboundWithCar(OutboundStatus::APPROVED, 15);
+        DB::table('outbound_enter_request')->insert([
+            ['outbound_id' => $outbound->id, 'enter_request_id' => 10],
+            ['outbound_id' => $outbound->id, 'enter_request_id' => 11],
+        ]);
+
+        $primaryItem = $this->warehouseItem(100);
+        $linkedItem = $this->warehouseItem(100);
+        $linkedItem->update(['enter_request_id' => 11]);
+        $foreignItem = $this->warehouseItem(100);
+        $foreignItem->update(['enter_request_id' => 12]);
+
+        foreach ([$primaryItem, $linkedItem, $foreignItem] as $item) {
+            OutboundWarehouseItems::query()->create([
+                'warehouse_item_id' => $item->id,
+                'outbound_id' => $outbound->id,
+                'outbound_car_id' => $car->id,
+                'quantity' => 5,
+            ]);
+        }
+
+        $report = $this->app->make(InventoryAuditor::class)->run();
+        $mismatches = collect($report['issues'])->where('code', 'ledger_enter_request_mismatch');
+
+        $this->assertCount(1, $mismatches);
+        $this->assertSame($foreignItem->id, $mismatches->first()['warehouse_item_id']);
+    }
+
+    public function test_audit_still_accepts_an_outbound_without_link_rows_for_its_primary_inbound(): void
+    {
+        [$outbound, $car] = $this->outboundWithCar(OutboundStatus::APPROVED, 5);
+        $item = $this->warehouseItem(100);
+        OutboundWarehouseItems::query()->create([
+            'warehouse_item_id' => $item->id,
+            'outbound_id' => $outbound->id,
+            'outbound_car_id' => $car->id,
+            'quantity' => 5,
+        ]);
+
+        $report = $this->app->make(InventoryAuditor::class)->run();
+
+        $this->assertArrayNotHasKey('ledger_enter_request_mismatch', $report['summary']['by_code']);
     }
 
     public function test_scoped_audit_uses_every_line_when_comparing_an_outbound_total(): void
@@ -582,6 +630,12 @@ class InventoryMaintenanceCommandsTest extends TestCase
             $table->unsignedBigInteger('status_id')->nullable();
             $table->unsignedBigInteger('enter_request_id')->nullable();
             $table->decimal('quantity_packages', 18, 3)->nullable();
+            $table->timestamps();
+        });
+        Schema::create('outbound_enter_request', function (Blueprint $table): void {
+            $table->id();
+            $table->unsignedBigInteger('outbound_id');
+            $table->unsignedBigInteger('enter_request_id');
             $table->timestamps();
         });
         Schema::create('warehouse_items', function (Blueprint $table): void {

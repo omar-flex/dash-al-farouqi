@@ -37,7 +37,9 @@ class OutboundInventoryServiceTest extends TestCase
         Schema::dropIfExists('outbound_warehouse_items');
         Schema::dropIfExists('outbound_cars');
         Schema::dropIfExists('warehouse_items');
+        Schema::dropIfExists('outbound_enter_request');
         Schema::dropIfExists('outbounds');
+        Schema::dropIfExists('enter_requests');
 
         parent::tearDown();
     }
@@ -466,12 +468,37 @@ class OutboundInventoryServiceTest extends TestCase
 
     private function createInventorySchema(): void
     {
+        Schema::create('enter_requests', function (Blueprint $table): void {
+            $table->id();
+            $table->string('bound_number')->nullable();
+            $table->unsignedBigInteger('customer_id')->nullable();
+            $table->decimal('gross_weight', 18, 3)->nullable();
+            $table->decimal('cpm', 18, 3)->nullable();
+            $table->decimal('cpm_weight_ration', 18, 6)->nullable();
+            $table->decimal('cpm_weight_ration_wh', 18, 6)->nullable();
+            $table->timestamps();
+        });
+
         Schema::create('outbounds', function (Blueprint $table): void {
             $table->id();
             $table->unsignedBigInteger('status_id')->nullable();
             $table->unsignedBigInteger('enter_request_id')->nullable();
             $table->decimal('quantity_packages', 18, 3)->nullable();
+            $table->decimal('gross_weight', 18, 3)->nullable();
+            $table->decimal('net_weight', 18, 3)->nullable();
+            $table->decimal('total_cost', 18, 3)->nullable();
+            $table->integer('quantity_car')->nullable();
+            $table->decimal('cpm_result', 18, 3)->nullable();
+            $table->string('outbound_number')->nullable();
             $table->timestamps();
+        });
+
+        Schema::create('outbound_enter_request', function (Blueprint $table): void {
+            $table->id();
+            $table->unsignedBigInteger('outbound_id');
+            $table->unsignedBigInteger('enter_request_id');
+            $table->timestamps();
+            $table->unique(['outbound_id', 'enter_request_id']);
         });
 
         Schema::create('warehouse_items', function (Blueprint $table): void {

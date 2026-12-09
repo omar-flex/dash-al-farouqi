@@ -35,10 +35,19 @@ class OutboundsDataTable extends DataTable
                    </div> </div>';
             })
             ->editColumn('created_at', function (Outbound $model) {
-                return $model->created_at->format('d M Y, h:i a');
+                return $model->created_at->translatedFormat('d M Y, h:i a');
+            })
+            ->filterColumn('enter_requests.bound_number', function ($query, $keyword) {
+                $query->whereHasInbound(fn ($inbounds) => $inbounds->where('linked_inbound.bound_number', 'like', "%{$keyword}%"));
             })
             ->editColumn('bound_number', content: function (Outbound $model) {
-                return '<a href="' . route('operation-management.enter_requests.show', $model->id) . '">' . $model->bound_number . '</a>';
+                if ($model->EnterRequests->isEmpty()) {
+                    return '<a href="' . route('operation-management.enter_requests.show', $model->inbound_id) . '">' . $model->bound_number . '</a>';
+                }
+
+                return $model->EnterRequests
+                    ->map(fn ($inbound) => '<a class="d-block" href="' . route('operation-management.enter_requests.show', $inbound->id) . '">' . e($inbound->bound_number) . '</a>')
+                    ->implode('');
             })
             ->editColumn('outbound_number', content: function (Outbound $model) {
                 return '<a href="' . route('operation-management.outbounds.show', $model->id) . '">' . $model->outbound_number . '</a>';
@@ -61,6 +70,7 @@ class OutboundsDataTable extends DataTable
            // ->leftJoin('outbound_statuses', 'outbound_statuses.id', '=', 'outbounds.status_id')
             ->leftJoin('enter_requests', 'enter_requests.id', '=', 'outbounds.enter_request_id')
             ->leftJoin('customers', 'customers.id', '=', 'enter_requests.customer_id')
+            ->with('EnterRequests:id,bound_number')
             ->where('outbounds.status_id' , OutboundStatus::AUTHORIZATION)
             ->when(Arr::get(request('order'), '0.column') == 0, function ($q) {
                 return $q->latest();
@@ -91,12 +101,13 @@ class OutboundsDataTable extends DataTable
     {
         return [
             Column::make('DT_RowIndex')->name('id')->title('#')->addClass('text-center'),
-            Column::make('outbound_number')->title('Out Bound Number')->addClass('text-center text-dark'),
-            Column::make('bound_number')->title('Bound Number')->name('enter_requests.bound_number')->addClass('text-center text-dark'),
-            Column::make('customer_name')->name('customers.name')->title('Customer Name')->addClass('text-center'),
+            Column::make('outbound_number')->title(__('Out Bound Number'))->addClass('text-center text-dark'),
+            Column::make('bound_number')->title(__('Bound Number'))->name('enter_requests.bound_number')->addClass('text-center text-dark'),
+            Column::make('customer_name')->name('customers.name')->title(__('Customer Name'))->addClass('text-center'),
            // Column::make('status_name')->title('Stage')->name('enter_request_statuses.name')->addClass('text-center'),
-            Column::make('created_at')->title('Created At')->addClass('text-nowrap'),
+            Column::make('created_at')->title(__('Created At'))->addClass('text-nowrap'),
             Column::computed('action')
+                ->title(__('Action'))
                 ->addClass('text-center text-nowrap')
                 ->exportable(false)
                 ->printable(false)

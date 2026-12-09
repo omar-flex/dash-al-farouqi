@@ -49,8 +49,8 @@ use Illuminate\Validation\ValidationException;
         }
 
         $payload = (object) [
-            'title' => 'Inbounds',
-            'sub_title' => 'Inbound',
+            'title' => __('Inbounds'),
+            'sub_title' => __('Inbound'),
             'tableId' => 'enter_requests_table',
             'formId' => $this->formId,
             'resource' => $this->resource,
@@ -69,7 +69,7 @@ use Illuminate\Validation\ValidationException;
         }
 
         $payload = (object) [
-            'title' => 'Inbound',
+            'title' => __('Inbound'),
             'resource' => $this->resource,
             'unitMeasures' => UnitMeasure::all(['id', 'name']),
             'locations' => (object) $this->getLocations(),
@@ -87,7 +87,7 @@ use Illuminate\Validation\ValidationException;
         }
 
         $payload = (object) [
-            'title' => 'Inbound Create',
+            'title' => __('Inbound Create'),
             'formId' => $this->formId,
             'tableId' => 'enter_requests_table',
             'resource' => $this->resource,
@@ -112,10 +112,10 @@ use Illuminate\Validation\ValidationException;
 
         if ($request->button_clicked == 'btn-draft') {
             $data['status_id'] = EnterRequestStatus::DRAFT;
-            $message = 'Added Draft Successfully';
+            $message = __('Added Draft Successfully');
         } elseif ($request->button_clicked == 'btn-submit') {
             $data['status_id'] = EnterRequestStatus::CAR_CHECK;
-            $message = 'Added Successfully';
+            $message = __('Added Successfully');
         }
 
         $data['cpm_result'] = ceil($request->cpm);
@@ -147,7 +147,7 @@ use Illuminate\Validation\ValidationException;
         }
 
         $payload = (object) [
-            'title' => 'Inbound Edit',
+            'title' => __('Inbound Edit'),
             'formId' => $this->formId,
             'resource' => $this->resource,
             'tableId' => 'enter_requests_table',
@@ -167,6 +167,16 @@ use Illuminate\Validation\ValidationException;
         }
 
         $data = $request->validated();
+
+        // An outbound serves one customer. Moving this inbound to another customer
+        // would split an outbound it shares with other inbounds.
+        if ((int) $data['customer_id'] !== (int) $enterRequest->customer_id
+            && $enterRequest->Outbounds()->has('EnterRequests', '>', 1)->exists()) {
+            return response()->json([
+                'errors' => ['customer_id' => [__('The customer cannot change while this inbound shares an outbound with other inbounds.')]],
+                'status' => 422,
+            ]);
+        }
 
         $data['bound_number'] = $request->manifest_year.'/'.$request->customs_entry_center.'/'.$request->manifest_type_number.'/'.$request->manifest_bound_number;
 
@@ -210,7 +220,7 @@ use Illuminate\Validation\ValidationException;
             $this->filesCreate($enterRequest, $request);
         }
 
-        return response()->json(['message' => 'Update Successfully', 'enter_request_id' => $enterRequest->id, 'status' => 200]);
+        return response()->json(['message' => __('Update Successfully'), 'enter_request_id' => $enterRequest->id, 'status' => 200]);
     }
 
     public function destroy(EnterRequest $enterRequest)
@@ -228,13 +238,13 @@ use Illuminate\Validation\ValidationException;
             $outboundCount = $lockedEnterRequest->Outbounds()->count();
             if ($outboundCount > 0) {
                 throw ValidationException::withMessages([
-                    'enter_request' => "Cannot delete this inbound because it has $outboundCount outbound declaration(s).",
+                    'enter_request' => __('Cannot delete this inbound because it has :count outbound declaration(s).', ['count' => $outboundCount]),
                 ]);
             }
 
             if ($lockedEnterRequest->WarehouseItems()->exists()) {
                 throw ValidationException::withMessages([
-                    'enter_request' => 'Cannot delete this inbound while warehouse stock rows exist.',
+                    'enter_request' => __('Cannot delete this inbound while warehouse stock rows exist.'),
                 ]);
             }
 
@@ -253,7 +263,7 @@ use Illuminate\Validation\ValidationException;
             Storage::disk('public')->delete($paths);
         }
 
-        return response()->json(['message' => 'Deleted successfully', 'status' => 200]);
+        return response()->json(['message' => __('Deleted successfully'), 'status' => 200]);
     }
 
     public function cars($enter_request_id, CarsRequest $request)
@@ -271,7 +281,7 @@ use Illuminate\Validation\ValidationException;
         foreach ([$sealNumbers, $statuses, $trackingDevices] as $values) {
             if (count($values) !== count($numbers)) {
                 throw ValidationException::withMessages([
-                    'numbers' => 'All inbound car fields must align with every car row.',
+                    'numbers' => __('All inbound car fields must align with every car row.'),
                 ]);
             }
         }
@@ -290,20 +300,20 @@ use Illuminate\Validation\ValidationException;
 
             if ((int) $lockedEnterRequest->status_id !== EnterRequestStatus::CAR_CHECK) {
                 throw ValidationException::withMessages([
-                    'enter_request' => 'Cars can only be added during the car-check step.',
+                    'enter_request' => __('Cars can only be added during the car-check step.'),
                 ]);
             }
 
             if (is_numeric($lockedEnterRequest->quantity_car)
                 && (int) $lockedEnterRequest->quantity_car !== count($numbers)) {
                 throw ValidationException::withMessages([
-                    'numbers' => 'The number of car rows must equal the inbound car quantity.',
+                    'numbers' => __('The number of car rows must equal the inbound car quantity.'),
                 ]);
             }
 
             if (EnterRequestCar::query()->where('enter_request_id', $lockedEnterRequest->id)->exists()) {
                 throw ValidationException::withMessages([
-                    'numbers' => 'Cars have already been recorded for this inbound.',
+                    'numbers' => __('Cars have already been recorded for this inbound.'),
                 ]);
             }
 
@@ -324,7 +334,7 @@ use Illuminate\Validation\ValidationException;
 
         $cares_list = view('pages.apps.operation-management.enter-requests.sections._cares-list', compact('enterRequest'))->render();
 
-        return response()->json(['message' => 'Added Cars Successfully', 'html' => $cares_list, 'status' => 200]);
+        return response()->json(['message' => __('Added Cars Successfully'), 'html' => $cares_list, 'status' => 200]);
     }
 
     public function products($enter_request_id, ProductsRequest $request)
@@ -340,13 +350,13 @@ use Illuminate\Validation\ValidationException;
                 EnterRequestStatus::NEED_REVISION,
             ], true)) {
                 throw ValidationException::withMessages([
-                    'enter_request' => 'Products cannot be edited at the current inbound status.',
+                    'enter_request' => __('Products cannot be edited at the current inbound status.'),
                 ]);
             }
 
             if (! in_array($request->button_clicked, ['btn-draft', 'btn-submit'], true)) {
                 throw ValidationException::withMessages([
-                    'button_clicked' => 'A draft or submit action is required.',
+                    'button_clicked' => __('A draft or submit action is required.'),
                 ]);
             }
 
@@ -356,7 +366,7 @@ use Illuminate\Validation\ValidationException;
                 $packageQuantity = round((float) $enterRequest->quantity_packages, 3);
                 if (abs($submittedQuantity - $packageQuantity) > 0.0005) {
                     throw ValidationException::withMessages([
-                        'quantities' => "Product quantity ($submittedQuantity) must equal package count ($packageQuantity).",
+                        'quantities' => __('Product quantity (:submitted) must equal package count (:expected).', ['submitted' => $submittedQuantity, 'expected' => $packageQuantity]),
                     ]);
                 }
             }
@@ -375,7 +385,7 @@ use Illuminate\Validation\ValidationException;
             foreach ($itemsToDelete as $itemToDelete) {
                 if ($itemToDelete->OutboundWarehouseItems()->exists()) {
                     throw ValidationException::withMessages([
-                        'items_id' => "Warehouse item {$itemToDelete->id} cannot be deleted because it has outbound history.",
+                        'items_id' => __('Warehouse item :id cannot be deleted because it has outbound history.', ['id' => $itemToDelete->id]),
                     ]);
                 }
             }
@@ -391,7 +401,7 @@ use Illuminate\Validation\ValidationException;
                 $existingItem = $warehouseItemId ? $currentItems->get((int) $warehouseItemId) : null;
                 if ($warehouseItemId && ! $existingItem) {
                     throw ValidationException::withMessages([
-                        "items_id.$index" => 'The warehouse item does not belong to this inbound manifest.',
+                        "items_id.$index" => __('The warehouse item does not belong to this inbound manifest.'),
                     ]);
                 }
 
@@ -432,7 +442,7 @@ use Illuminate\Validation\ValidationException;
 
                     if ($identityChanged) {
                         throw ValidationException::withMessages([
-                            "quantities.$index" => 'Product identity and quantities cannot change after an outbound movement exists.',
+                            "quantities.$index" => __('Product identity and quantities cannot change after an outbound movement exists.'),
                         ]);
                     }
 
@@ -457,7 +467,7 @@ use Illuminate\Validation\ValidationException;
             }
         });
 
-        return response()->json(['message' => 'Added or Update Product item Successfully', 'status' => 200]);
+        return response()->json(['message' => __('Added or Update Product item Successfully'), 'status' => 200]);
     }
 
     public function validations($enter_request_id, ValidationsRequest $request)
@@ -473,28 +483,28 @@ use Illuminate\Validation\ValidationException;
                 EnterRequestStatus::NEED_REVISION,
             ], true)) {
                 throw ValidationException::withMessages([
-                    'enter_request' => 'Validation values cannot be edited at the current inbound status.',
+                    'enter_request' => __('Validation values cannot be edited at the current inbound status.'),
                 ]);
             }
 
             if (! in_array($request->button_clicked, ['btn-draft', 'btn-submit'], true)) {
                 throw ValidationException::withMessages([
-                    'button_clicked' => 'A draft or submit action is required.',
+                    'button_clicked' => __('A draft or submit action is required.'),
                 ]);
             }
 
             if ($request->button_clicked === 'btn-submit') {
                 $totals = [
-                    'custom_values' => [(float) $enterRequest->total_cost, 'custom value'],
-                    'gross_weights' => [(float) $enterRequest->gross_weight, 'gross weight'],
-                    'net_weights' => [(float) $enterRequest->net_weight, 'net weight'],
+                    'custom_values' => [(float) $enterRequest->total_cost, __('custom value')],
+                    'gross_weights' => [(float) $enterRequest->gross_weight, __('gross weight')],
+                    'net_weights' => [(float) $enterRequest->net_weight, __('net weight')],
                 ];
                 foreach ($totals as $field => [$expected, $label]) {
                     $actual = round((float) collect($request->input($field, []))->sum(), 3);
                     $expected = round($expected, 3);
                     if (abs($actual - $expected) > 0.0005) {
                         throw ValidationException::withMessages([
-                            $field => "Total $label ($actual) must equal the inbound $label ($expected).",
+                            $field => __('Total :label (:actual) must equal the inbound :label (:expected).', ['label' => $label, 'actual' => $actual, 'expected' => $expected]),
                         ]);
                     }
                 }
@@ -508,7 +518,7 @@ use Illuminate\Validation\ValidationException;
 
             if ($warehouseItems->count() !== count($request->input('items_id', []))) {
                 throw ValidationException::withMessages([
-                    'items_id' => 'Every inbound warehouse item must be included exactly once.',
+                    'items_id' => __('Every inbound warehouse item must be included exactly once.'),
                 ]);
             }
 
@@ -517,7 +527,7 @@ use Illuminate\Validation\ValidationException;
                 $warehouseItem = $warehouseItems->get($warehouseItemId);
                 if (! $warehouseItem) {
                     throw ValidationException::withMessages([
-                        "items_id.$index" => 'The warehouse item does not belong to this inbound manifest.',
+                        "items_id.$index" => __('The warehouse item does not belong to this inbound manifest.'),
                     ]);
                 }
 
@@ -538,7 +548,7 @@ use Illuminate\Validation\ValidationException;
 
                     if ($changed) {
                         throw ValidationException::withMessages([
-                            "custom_values.$index" => 'Financial and weight values cannot change after an outbound movement exists.',
+                            "custom_values.$index" => __('Financial and weight values cannot change after an outbound movement exists.'),
                         ]);
                     }
 
@@ -553,7 +563,7 @@ use Illuminate\Validation\ValidationException;
             }
         });
 
-        return response()->json(['message' => 'Added or Update Validations item Successfully', 'status' => 200]);
+        return response()->json(['message' => __('Added or Update Validations item Successfully'), 'status' => 200]);
     }
 
     public function filesCreate($enterRequest, EnterCreateRequest $request)
@@ -593,7 +603,7 @@ use Illuminate\Validation\ValidationException;
 
             if ((int) $enterRequest->status_id === EnterRequestStatus::APPROVED) {
                 throw ValidationException::withMessages([
-                    'enter_request' => 'Approved inbounds cannot be modified.',
+                    'enter_request' => __('Approved inbounds cannot be modified.'),
                 ]);
             }
 
@@ -612,7 +622,7 @@ use Illuminate\Validation\ValidationException;
             Storage::disk('public')->delete($path);
         }
 
-        return response()->json(['message' => 'File deleted successfully', 'status' => 200]);
+        return response()->json(['message' => __('File deleted successfully'), 'status' => 200]);
     }
 
     public function pdf($id)

@@ -1,3 +1,12 @@
+@php
+    // An outbound can release stock from several inbounds of one customer.
+    // This form is per car, so it names the inbounds of the goods on this car.
+    $inbounds = $outbound->inbounds();
+    $carInboundIds = $items->map(fn ($item) => $item->WarehouseItem?->enter_request_id)->filter()->unique();
+    $carInbounds = $inbounds->whereIn('id', $carInboundIds->all())->values();
+    $carInbounds = $carInbounds->isNotEmpty() ? $carInbounds : $inbounds;
+    $showItemInbound = $inbounds->count() > 1;
+@endphp
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
@@ -24,6 +33,28 @@
 
         .info-table {
             table-layout: fixed;
+        }
+
+        .signatures {
+            break-inside: avoid;
+            page-break-inside: avoid;
+        }
+
+        /* "label: ________" where the line fills the rest of the column. */
+        .signature-line {
+            display: flex;
+            align-items: flex-end;
+            gap: 8px;
+            margin-bottom: 14px;
+        }
+
+        .signature-line span {
+            white-space: nowrap;
+        }
+
+        .signature-line i {
+            flex: 1;
+            border-bottom: 1px solid #000;
         }
 
         .info-table th,
@@ -68,13 +99,17 @@
         <tbody>
         <tr>
             <th colspan="2">اسم الشركة المالكة للبضاعة (الجهة الخاصة)</th>
-            <td colspan="2">{{ $outbound->EnterRequest?->Customer?->name }}</td>
+            <td colspan="2">{{ $inbounds->first()?->Customer?->name }}</td>
         </tr>
         <tr>
             <th>رقم الايداع</th>
-            <td>{{ $outbound->EnterRequest?->bound_number }}</td>
+            <td>
+                @foreach($carInbounds as $inbound)
+                    <div dir="ltr" class="text-end">{{ $inbound->bound_number }}</div>
+                @endforeach
+            </td>
             <th>الرقم الضريبي</th>
-            <td>{{ $outbound->EnterRequest?->Customer?->tax_number }}</td>
+            <td>{{ $inbounds->first()?->Customer?->tax_number }}</td>
         </tr>
         <tr>
             <th>رقم البيان الجمركي</th>
@@ -84,7 +119,7 @@
         </tr>
         <tr>
             <th>اسم شركة التخليص</th>
-            <td>{{ $outbound->EnterRequest?->Company?->name }}</td>
+            <td>{{ $carInbounds->map(fn ($inbound) => $inbound->Company?->name)->filter()->unique()->implode(' / ') }}</td>
             <th>تاريخ الإخراج</th>
             <td>{{\Illuminate\Support\Carbon::parse($outbound->date)->format('Y/m/d')}}</td>
         </tr>
@@ -98,6 +133,9 @@
         <tr>
             <th>رقم</th>
             <th>وصف الصنف</th>
+            @if($showItemInbound)
+                <th>رقم الايداع</th>
+            @endif
             <th>نوع العبوة</th>
             <th> الكمية</th>
             <th>الوزن القائم</th>
@@ -109,6 +147,9 @@
             <tr>
                 <td>{{ ++$key }}</td>
                 <td>{{$item->WarehouseItem?->Product?->name}}</td>
+                @if($showItemInbound)
+                    <td dir="ltr">{{ $inbounds->firstWhere('id', $item->WarehouseItem?->enter_request_id)?->bound_number }}</td>
+                @endif
                 <td>{{ $item->WarehouseItem->Product?->UnitMeasure?->name }}</td>
                 <td>{{ $item->quantity }}</td>
                 <td>@if(filled($item->gross_weight)){{ $item->gross_weight }} كغم@endif</td>
@@ -130,26 +171,29 @@
             </div>
             <p class="fw-bold fs-5 text-decoration-underline mt-3 mb-0">تم استلام البضاعة أعلاه كاملة وخالية من العيوب.</p>
         </div>
-       <div class="col-4 mt-5">
-           <div class="mb-2 fw-bold">توقيع ممثل الشركة:</div>
-           <div class="mb-2"> الاسم: ________________________</div>
-           <div class="mb-2"> المسمى الوظيفي: ________________</div>
-           <div class="mb-2"> التوقيع: ______________</div>
-           <div class="mb-2"> الختم: ______________</div>
-       </div>
+    </div>
 
-        <div class="col-4 mt-5">
+    {{-- Kept in one piece: with many lines the whole block moves to the next page. --}}
+    <div class="row signatures">
+        <div class="col-4 mt-4">
+            <div class="mb-2 fw-bold">توقيع ممثل الشركة:</div>
+            <div class="signature-line"><span>الاسم:</span><i></i></div>
+            <div class="signature-line"><span>المسمى الوظيفي:</span><i></i></div>
+            <div class="signature-line"><span>التوقيع:</span><i></i></div>
+            <div class="signature-line"><span>الختم:</span><i></i></div>
+        </div>
+
+        <div class="col-4 mt-4">
             <div class="mb-2 fw-bold">توقيع موظف البوندد:</div>
-            <div class="mb-2"> الاسم: ________________________</div>
-            <div class="mb-2"> التوقيع: ______________</div>
+            <div class="signature-line"><span>الاسم:</span><i></i></div>
+            <div class="signature-line"><span>التوقيع:</span><i></i></div>
         </div>
 
-        <div class="col-4 mt-5">
+        <div class="col-4 mt-4">
             <div class="mb-2 fw-bold">توقيع موظف الجمارك (إن وجد)</div>
-            <div class="mb-2"> الاسم: ________________________</div>
-            <div class="mb-2"> التوقيع: ______________</div>
+            <div class="signature-line"><span>الاسم:</span><i></i></div>
+            <div class="signature-line"><span>التوقيع:</span><i></i></div>
         </div>
-
     </div>
 </div>
 </body>

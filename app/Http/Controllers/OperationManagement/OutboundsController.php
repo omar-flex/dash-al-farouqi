@@ -19,8 +19,10 @@ use App\Models\OutboundFile;
 use App\Models\OutboundStatus;
 use App\Models\OutboundWarehouseItems;
 use App\Models\Warehouse;
+use App\Models\WarehouseItems;
 use App\Services\Inventory\OutboundInventoryService;
 use Illuminate\Support\Arr;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
@@ -44,8 +46,8 @@ class OutboundsController extends Controller
         }
 
         $payload = (object) [
-            'title' => 'Outbounds',
-            'sub_title' => 'Outbound',
+            'title' => __('Outbounds'),
+            'sub_title' => __('Outbound'),
             'tableId' => $this->tableId,
             'formId' => $this->formId,
             'resource' => $this->resource,
@@ -64,7 +66,7 @@ class OutboundsController extends Controller
         }
 
         $payload = (object) [
-            'title' => 'Outbound',
+            'title' => __('Outbound'),
             'resource' => $this->resource,
         ];
 
@@ -98,7 +100,7 @@ class OutboundsController extends Controller
         $payload = (object) [
             'formId' => $this->formId,
             'resource' => $this->resource,
-            'bound_numbers' => EnterRequest::get(['id', 'bound_number as name']),
+            'bound_numbers' => $this->selectableBoundNumbers(),
             'countries' => Country::all(['id', 'name']),
             'tableId' => $this->tableId,
         ];
@@ -117,31 +119,30 @@ class OutboundsController extends Controller
 
         if ($request->button_clicked == 'btn-draft') {
             $data['status_id'] = OutboundStatus::DRAFT;
-            $message = 'Added Draft Successfully';
+            $message = __('Added Draft Successfully');
         } elseif ($request->button_clicked == 'btn-submit') {
             $data['status_id'] = OutboundStatus::CAR_CHECK;
-            $message = 'Added Successfully';
+            $message = __('Added Successfully');
         } else {
             throw ValidationException::withMessages([
-                'button_clicked' => 'A draft or submit action is required.',
+                'button_clicked' => __('A draft or submit action is required.'),
             ]);
         }
 
         $storedPaths = [];
         try {
             DB::transaction(function () use ($data, $request, &$storedPaths): void {
-                $enterRequest = EnterRequest::query()
-                    ->whereKey($data['enter_request_id'])
-                    ->lockForUpdate()
-                    ->firstOrFail();
+                $enterRequests = $this->lockEnterRequests($data['enter_request_ids']);
 
-                $outboundData = Arr::except($data, 'files');
+                $outboundData = Arr::except($data, ['files', 'enter_request_ids']);
+                $outboundData['enter_request_id'] = $enterRequests->first()->id;
                 $outboundData['cpm_result'] = $this->calculateCpmResult(
-                    $enterRequest,
+                    $enterRequests,
                     (float) $outboundData['gross_weight'],
                 );
 
                 $outbound = Outbound::query()->create($outboundData);
+                $outbound->syncEnterRequests($enterRequests->modelKeys());
 
                 if ($request->hasFile('files')) {
                     $this->filesCreate($outbound, $request, $storedPaths);
@@ -168,12 +169,13 @@ class OutboundsController extends Controller
             'formId' => $this->formId,
             'resource' => $this->resource,
             'tableId' => $this->tableId,
-            'bound_numbers' => EnterRequest::get(['id', 'bound_number as name']),
+            'bound_numbers' => $this->selectableBoundNumbers(),
             'countries' => Country::all(['id', 'name']),
             'warehouses' => Warehouse::all(['id', 'code']),
         ];
+        $inbounds = $outbound->inbounds();
 
-        return view('pages.apps.operation-management.outbounds.create', compact('payload', 'outbound'));
+        return view('pages.apps.operation-management.outbounds.create', compact('payload', 'outbound', 'inbounds'));
     }
 
     public function update(OutboundRequest $request, Outbound $outbound)
@@ -214,14 +216,30 @@ class OutboundsController extends Controller
                 if ($cars->isNotEmpty()
                     && (int) $data['quantity_car'] !== (int) $lockedOutbound->quantity_car) {
                     throw ValidationException::withMessages([
-                        'quantity_car' => 'The car quantity cannot change after car records exist.',
+                        'quantity_car' => __('The car quantity cannot change after car records exist.'),
                     ]);
                 }
 
+                $enterRequests = $this->lockEnterRequests($data['enter_request_ids']);
+
                 if ($movements->isNotEmpty()) {
-                    if ((int) $data['enter_request_id'] !== (int) $lockedOutbound->enter_request_id) {
+                    // Inbounds can be added at any time, but one whose stock is
+                    // already on a release line has to stay.
+                    $removedInUse = WarehouseItems::query()
+                        ->whereKey($movements->pluck('warehouse_item_id')->filter()->unique()->all())
+                        ->pluck('enter_request_id')
+                        ->map(fn ($id): int => (int) $id)
+                        ->unique()
+                        ->diff($enterRequests->modelKeys());
+
+                    if ($removedInUse->isNotEmpty()) {
+                        $numbers = EnterRequest::query()
+                            ->whereKey($removedInUse->all())
+                            ->pluck('bound_number')
+                            ->implode(', ');
+
                         throw ValidationException::withMessages([
-                            'enter_request_id' => 'The inbound manifest cannot change after release lines exist.',
+                            'enter_request_ids' => __('Bound number :numbers cannot be removed because release lines already use its stock.', ['numbers' => $numbers]),
                         ]);
                     }
 
@@ -231,7 +249,7 @@ class OutboundsController extends Controller
                     if (! $this->sameQuantity($newPackageQuantity, $oldPackageQuantity)
                         && ! $this->sameQuantity($newPackageQuantity, $movementQuantity)) {
                         throw ValidationException::withMessages([
-                            'quantity_packages' => "Package quantity must equal the release-line total ($movementQuantity).",
+                            'quantity_packages' => __('Package quantity must equal the release-line total (:total).', ['total' => $movementQuantity]),
                         ]);
                     }
                 }
@@ -243,21 +261,18 @@ class OutboundsController extends Controller
                         $data['status_id'] = OutboundStatus::CAR_CHECK;
                     } else {
                         throw ValidationException::withMessages([
-                            'button_clicked' => 'A draft or submit action is required.',
+                            'button_clicked' => __('A draft or submit action is required.'),
                         ]);
                     }
                 }
 
-                $enterRequest = EnterRequest::query()
-                    ->whereKey($data['enter_request_id'])
-                    ->lockForUpdate()
-                    ->firstOrFail();
                 $data['cpm_result'] = $this->calculateCpmResult(
-                    $enterRequest,
+                    $enterRequests,
                     (float) $data['gross_weight'],
                 );
 
-                $lockedOutbound->update($data);
+                $lockedOutbound->update(Arr::except($data, 'enter_request_ids'));
+                $lockedOutbound->syncEnterRequests($enterRequests->modelKeys());
 
                 if ($request->hasFile('files')) {
                     $this->filesCreate($lockedOutbound, $request, $storedPaths);
@@ -271,7 +286,7 @@ class OutboundsController extends Controller
             throw $exception;
         }
 
-        return response()->json(['message' => 'Update Successfully', 'status' => 200]);
+        return response()->json(['message' => __('Update Successfully'), 'status' => 200]);
     }
 
     public function destroy(Outbound $outbound)
@@ -285,7 +300,7 @@ class OutboundsController extends Controller
             Storage::disk('public')->delete($paths);
         }
 
-        return response()->json(['message' => 'Deleted successfully', 'status' => 200]);
+        return response()->json(['message' => __('Deleted successfully'), 'status' => 200]);
     }
 
     public function filesCreate(Outbound $outbound, OutboundRequest $request, array &$storedPaths = []): void
@@ -341,7 +356,7 @@ class OutboundsController extends Controller
             Storage::disk('public')->delete($path);
         }
 
-        return response()->json(['message' => 'File deleted successfully', 'status' => 200]);
+        return response()->json(['message' => __('File deleted successfully'), 'status' => 200]);
     }
 
     public function pdf($id)
@@ -389,12 +404,12 @@ class OutboundsController extends Controller
 
         if (count($sealNumbers) !== count($numbers)) {
             throw ValidationException::withMessages([
-                'seal_numbers' => 'A seal-number value is required for every car row, even when blank.',
+                'seal_numbers' => __('A seal-number value is required for every car row, even when blank.'),
             ]);
         }
         if ($carIds !== [] && count($carIds) !== count($numbers)) {
             throw ValidationException::withMessages([
-                'car_ids' => 'The submitted car identifiers do not align with the car rows.',
+                'car_ids' => __('The submitted car identifiers do not align with the car rows.'),
             ]);
         }
 
@@ -407,14 +422,14 @@ class OutboundsController extends Controller
 
             if ((int) $lockedOutbound->status_id !== OutboundStatus::CAR_CHECK) {
                 throw ValidationException::withMessages([
-                    'outbound' => 'Cars can only be edited during the car-check step.',
+                    'outbound' => __('Cars can only be edited during the car-check step.'),
                 ]);
             }
 
             if (is_numeric($lockedOutbound->quantity_car)
                 && (int) $lockedOutbound->quantity_car !== count($numbers)) {
                 throw ValidationException::withMessages([
-                    'numbers' => 'The number of car rows must equal the outbound car quantity.',
+                    'numbers' => __('The number of car rows must equal the outbound car quantity.'),
                 ]);
             }
 
@@ -427,20 +442,20 @@ class OutboundsController extends Controller
 
             if ($existingCars->isNotEmpty() && $carIds === []) {
                 throw ValidationException::withMessages([
-                    'car_ids' => 'Existing car identifiers are required when editing cars.',
+                    'car_ids' => __('Existing car identifiers are required when editing cars.'),
                 ]);
             }
 
             if ($existingCars->isNotEmpty() && count($carIds) !== $existingCars->count()) {
                 throw ValidationException::withMessages([
-                    'car_ids' => 'Every existing car must be included exactly once.',
+                    'car_ids' => __('Every existing car must be included exactly once.'),
                 ]);
             }
 
             foreach ($carIds as $index => $carId) {
                 if (! $existingCars->has((int) $carId)) {
                     throw ValidationException::withMessages([
-                        "car_ids.$index" => 'The selected car does not belong to this outbound.',
+                        "car_ids.$index" => __('The selected car does not belong to this outbound.'),
                     ]);
                 }
             }
@@ -470,7 +485,7 @@ class OutboundsController extends Controller
         // partial here used variables that only exist in the full page and
         // could turn a committed car save into a 500 response, leaving the
         // browser on the stale car-check screen.
-        return response()->json(['message' => 'Added Cars Successfully', 'status' => 200]);
+        return response()->json(['message' => __('Added Cars Successfully'), 'status' => 200]);
     }
 
     public function products($outbound_id, OutboundProductsRequest $request)
@@ -488,7 +503,7 @@ class OutboundsController extends Controller
             $payload['action'],
         );
 
-        return response()->json(['message' => 'Added or Update Release Product item Successfully', 'status' => 200]);
+        return response()->json(['message' => __('Added or Update Release Product item Successfully'), 'status' => 200]);
     }
 
     public function validations($outbound_id, OutboundValidationsRequest $request)
@@ -507,7 +522,7 @@ class OutboundsController extends Controller
             || count($itemIds) !== count($grossWeights)
             || count($itemIds) !== count($netWeights)) {
             throw ValidationException::withMessages([
-                'items_id' => 'Validation values must align with every outbound item row.',
+                'items_id' => __('Validation values must align with every outbound item row.'),
             ]);
         }
 
@@ -530,7 +545,7 @@ class OutboundsController extends Controller
                 OutboundStatus::NEED_REVISION,
             ], true)) {
                 throw ValidationException::withMessages([
-                    'outbound' => 'Validation values cannot be edited at the current outbound status.',
+                    'outbound' => __('Validation values cannot be edited at the current outbound status.'),
                 ]);
             }
 
@@ -543,25 +558,39 @@ class OutboundsController extends Controller
 
             if ($movements->count() !== count($itemIds)) {
                 throw ValidationException::withMessages([
-                    'items_id' => 'Every outbound item must be included exactly once.',
+                    'items_id' => __('Every outbound item must be included exactly once.'),
                 ]);
             }
 
             foreach ($itemIds as $index => $itemId) {
-                $movement = $movements->get((int) $itemId);
-                if (! $movement) {
+                if (! $movements->has((int) $itemId)) {
                     throw ValidationException::withMessages([
-                        "items_id.$index" => 'The selected item does not belong to this outbound.',
+                        "items_id.$index" => __('The selected item does not belong to this outbound.'),
                     ]);
                 }
+            }
+
+            // Each line takes the CPM ratios of the inbound its stock came from.
+            $stockInboundIds = WarehouseItems::query()
+                ->whereKey($movements->pluck('warehouse_item_id')->filter()->unique()->all())
+                ->pluck('enter_request_id', 'id');
+            $inbounds = EnterRequest::query()
+                ->whereKey($stockInboundIds->values()->push($outbound->enter_request_id)->filter()->unique()->all())
+                ->get(['id', 'cpm_weight_ration', 'cpm_weight_ration_wh'])
+                ->keyBy('id');
+
+            foreach ($itemIds as $index => $itemId) {
+                $movement = $movements->get((int) $itemId);
+                $inbound = $inbounds->get($stockInboundIds->get($movement->warehouse_item_id))
+                    ?? $inbounds->get($outbound->enter_request_id);
 
                 $grossWeight = (float) $grossWeights[$index];
                 $movement->update([
                     'custom_value' => $customValues[$index],
                     'gross_weight' => $grossWeight,
                     'net_weight' => $netWeights[$index],
-                    'cpm' => $grossWeight * $outbound->EnterRequest->cpm_weight_ration,
-                    'cpm_capacity' => $grossWeight * $outbound->EnterRequest->cpm_weight_ration_wh,
+                    'cpm' => $grossWeight * (float) $inbound?->cpm_weight_ration,
+                    'cpm_capacity' => $grossWeight * (float) $inbound?->cpm_weight_ration_wh,
                 ]);
             }
 
@@ -572,24 +601,75 @@ class OutboundsController extends Controller
                 $outbound->update(['status_id' => OutboundStatus::AUTHORIZATION]);
             } elseif ($request->button_clicked !== 'btn-draft') {
                 throw ValidationException::withMessages([
-                    'button_clicked' => 'A draft or submit action is required.',
+                    'button_clicked' => __('A draft or submit action is required.'),
                 ]);
             }
         });
 
-        return response()->json(['message' => 'Added or Update Validations item Successfully', 'status' => 200]);
+        return response()->json(['message' => __('Added or Update Validations item Successfully'), 'status' => 200]);
     }
 
-    private function calculateCpmResult(EnterRequest $enterRequest, float $outboundGrossWeight): float
+    /** Inbounds offered in the outbound form, labelled with their customer. */
+    private function selectableBoundNumbers(): Collection
     {
-        $inboundGrossWeight = (float) $enterRequest->gross_weight;
-        if (abs($inboundGrossWeight) < 0.0005) {
+        return EnterRequest::query()
+            ->with('Customer:id,name')
+            ->orderBy('id')
+            ->get(['id', 'bound_number', 'customer_id']);
+    }
+
+    /**
+     * Lock the selected inbounds and return them in the order they were chosen.
+     * One outbound serves one customer, so all of them must share it.
+     *
+     * @param  array<int, mixed>  $ids
+     * @return \Illuminate\Database\Eloquent\Collection<int, EnterRequest>
+     */
+    private function lockEnterRequests(array $ids)
+    {
+        $ids = array_values(array_unique(array_map('intval', $ids)));
+
+        $enterRequests = EnterRequest::query()
+            ->whereKey($ids)
+            ->orderBy('id')
+            ->lockForUpdate()
+            ->get();
+
+        if ($ids === [] || $enterRequests->count() !== count($ids)) {
             throw ValidationException::withMessages([
-                'enter_request_id' => 'The selected inbound manifest has no valid gross weight for CPM calculation.',
+                'enter_request_ids' => __('The selected bound number is invalid.'),
             ]);
         }
 
-        return ceil(((float) $enterRequest->cpm / $inboundGrossWeight) * $outboundGrossWeight);
+        if ($enterRequests->pluck('customer_id')->unique()->count() > 1) {
+            throw ValidationException::withMessages([
+                'enter_request_ids' => __('All selected bound numbers must belong to the same customer.'),
+            ]);
+        }
+
+        return $enterRequests
+            ->sortBy(fn (EnterRequest $enterRequest) => array_search($enterRequest->id, $ids, true))
+            ->values();
+    }
+
+    /**
+     * Estimated CPM leaving with this outbound: the inbounds' combined CPM per
+     * kilogram applied to the outbound gross weight.
+     *
+     * @param  \Illuminate\Database\Eloquent\Collection<int, EnterRequest>  $enterRequests
+     */
+    private function calculateCpmResult($enterRequests, float $outboundGrossWeight): float
+    {
+        $inboundGrossWeight = (float) $enterRequests->sum(fn (EnterRequest $enterRequest) => (float) $enterRequest->gross_weight);
+        if (abs($inboundGrossWeight) < 0.0005) {
+            throw ValidationException::withMessages([
+                'enter_request_ids' => __('The selected inbound manifest has no valid gross weight for CPM calculation.'),
+            ]);
+        }
+
+        $inboundCpm = (float) $enterRequests->sum(fn (EnterRequest $enterRequest) => (float) $enterRequest->cpm);
+
+        return ceil(($inboundCpm / $inboundGrossWeight) * $outboundGrossWeight);
     }
 
     private function sameQuantity(float $first, float $second): bool
@@ -602,7 +682,11 @@ class OutboundsController extends Controller
         $actual = round(array_sum(array_map('floatval', $values)), 3);
         if (! $this->sameQuantity($actual, $expected)) {
             throw ValidationException::withMessages([
-                $key => "Total $label ($actual) must equal the outbound $label (".round($expected, 3).').',
+                $key => __('Total :label (:actual) must equal the outbound :label (:expected).', [
+                    'label' => __($label),
+                    'actual' => $actual,
+                    'expected' => round($expected, 3),
+                ]),
             ]);
         }
     }
@@ -611,7 +695,7 @@ class OutboundsController extends Controller
     {
         if ((int) $outbound->status_id === OutboundStatus::APPROVED) {
             throw ValidationException::withMessages([
-                'outbound' => 'Approved outbounds cannot be modified or deleted.',
+                'outbound' => __('Approved outbounds cannot be modified or deleted.'),
             ]);
         }
     }

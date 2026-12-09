@@ -34,7 +34,7 @@ class OutboundInventoryService
             ->leftJoinSub($reservedTotals, 'reserved_totals', function ($join): void {
                 $join->on('reserved_totals.warehouse_item_id', '=', 'warehouse_items.id');
             })
-            ->where('warehouse_items.enter_request_id', $outbound->enter_request_id)
+            ->whereIn('warehouse_items.enter_request_id', $outbound->enterRequestIds())
             ->where(function ($query) use ($outbound): void {
                 $query->whereRaw(
                     '(warehouse_items.quantity - COALESCE(reserved_totals.quantity, 0)) > 0'
@@ -58,7 +58,8 @@ class OutboundInventoryService
                 .'ELSE ROUND(warehouse_items.other_quantity - COALESCE(reserved_totals.other_quantity, 0), 3) END '
                 .'as calculated_available_other_quantity'
             )
-            ->with('Product.UnitMeasure', 'LocationLine.Location.Warehouse')
+            ->with('Product.UnitMeasure', 'LocationLine.Location.Warehouse', 'EnterRequest:id,bound_number')
+            ->orderBy('warehouse_items.enter_request_id')
             ->orderBy('warehouse_items.id')
             ->get();
     }
@@ -201,6 +202,7 @@ class OutboundInventoryService
             OutboundCar::query()->where('outbound_id', $lockedOutbound->id)->delete();
 
             $this->balanceCalculator->recalculateMany($warehouseItemIds);
+            DB::table(Outbound::ENTER_REQUEST_PIVOT)->where('outbound_id', $lockedOutbound->id)->delete();
             $lockedOutbound->delete();
 
             return $paths;
@@ -211,11 +213,11 @@ class OutboundInventoryService
     private function normaliseItems(array $items, string $action): array
     {
         if (! in_array($action, ['draft', 'submit'], true)) {
-            $this->fail('action', 'The action must be draft or submit.');
+            $this->fail('action', __('The action must be draft or submit.'));
         }
 
         if ($items === []) {
-            $this->fail('items', 'At least one warehouse item is required.');
+            $this->fail('items', __('At least one warehouse item is required.'));
         }
 
         $normalised = [];
@@ -224,7 +226,7 @@ class OutboundInventoryService
 
         foreach ($items as $index => $item) {
             if (! is_array($item)) {
-                $this->fail("items.$index", 'The warehouse item payload is invalid.');
+                $this->fail("items.$index", __('The warehouse item payload is invalid.'));
             }
 
             $movementId = $this->optionalPositiveInteger($item['id'] ?? null, "items.$index.id");
@@ -246,13 +248,13 @@ class OutboundInventoryService
             if (isset($pairs[$pair])) {
                 $this->fail(
                     "items.$index.warehouse_item_id",
-                    'Duplicate warehouse item-car pairs are not allowed.',
+                    __('Duplicate warehouse item-car pairs are not allowed.'),
                 );
             }
             $pairs[$pair] = true;
 
             if ($movementId !== null && isset($movementIds[$movementId])) {
-                $this->fail("items.$index.id", 'The same outbound item cannot be submitted more than once.');
+                $this->fail("items.$index.id", __('The same outbound item cannot be submitted more than once.'));
             }
             if ($movementId !== null) {
                 $movementIds[$movementId] = true;
@@ -292,7 +294,7 @@ class OutboundInventoryService
             if (! $cars->has($item['outbound_car_id'])) {
                 $this->fail(
                     "items.{$item['_index']}.outbound_car_id",
-                    'The selected car does not belong to this outbound.',
+                    __('The selected car does not belong to this outbound.'),
                 );
             }
         }
@@ -306,21 +308,23 @@ class OutboundInventoryService
      */
     private function validateWarehouseOwnership(Outbound $outbound, array $items, Collection $warehouseItems): void
     {
+        $inboundIds = $outbound->enterRequestIds();
+
         foreach ($items as $item) {
             /** @var WarehouseItems|null $warehouseItem */
             $warehouseItem = $warehouseItems->get($item['warehouse_item_id']);
 
-            if (! $warehouseItem || (int) $warehouseItem->enter_request_id !== (int) $outbound->enter_request_id) {
+            if (! $warehouseItem || ! in_array((int) $warehouseItem->enter_request_id, $inboundIds, true)) {
                 $this->fail(
                     "items.{$item['_index']}.warehouse_item_id",
-                    'The selected warehouse item does not belong to this inbound manifest.',
+                    __('The selected warehouse item does not belong to an inbound manifest of this outbound.'),
                 );
             }
 
             if ((float) $warehouseItem->quantity <= 0) {
                 $this->fail(
                     "items.{$item['_index']}.warehouse_item_id",
-                    'The selected warehouse item has no releasable source quantity.',
+                    __('The selected warehouse item has no releasable source quantity.'),
                 );
             }
         }
@@ -338,7 +342,7 @@ class OutboundInventoryService
             if ($item['id'] !== null && ! in_array($item['id'], $existingIds, true)) {
                 $this->fail(
                     "items.{$item['_index']}.id",
-                    'The selected outbound item does not belong to this outbound.',
+                    __('The selected outbound item does not belong to this outbound.'),
                 );
             }
         }
@@ -369,7 +373,10 @@ class OutboundInventoryService
             if ($requestedQuantity - $availableQuantity > self::COMPARISON_TOLERANCE) {
                 $this->fail(
                     "items.$firstIndex.quantity",
-                    "Requested quantity ($requestedQuantity) exceeds the available quantity ($availableQuantity).",
+                    __('Requested quantity (:requested) exceeds the available quantity (:available).', [
+                        'requested' => $requestedQuantity,
+                        'available' => $availableQuantity,
+                    ]),
                 );
             }
 
@@ -381,7 +388,7 @@ class OutboundInventoryService
                 if ($requestedOtherQuantity > self::COMPARISON_TOLERANCE) {
                     $this->fail(
                         "items.$firstIndex.other_quantity",
-                        'This warehouse item does not have a secondary quantity.',
+                        __('This warehouse item does not have a secondary quantity.'),
                     );
                 }
 
@@ -394,7 +401,10 @@ class OutboundInventoryService
             if ($requestedOtherQuantity - $availableOtherQuantity > self::COMPARISON_TOLERANCE) {
                 $this->fail(
                     "items.$firstIndex.other_quantity",
-                    "Requested secondary quantity ($requestedOtherQuantity) exceeds the available quantity ($availableOtherQuantity).",
+                    __('Requested secondary quantity (:requested) exceeds the available quantity (:available).', [
+                        'requested' => $requestedOtherQuantity,
+                        'available' => $availableOtherQuantity,
+                    ]),
                 );
             }
         }
@@ -416,7 +426,10 @@ class OutboundInventoryService
         if (abs($requestedQuantity - $packageQuantity) > self::COMPARISON_TOLERANCE) {
             $this->fail(
                 'items',
-                "Total item quantity ($requestedQuantity) must equal the outbound package quantity ($packageQuantity).",
+                __('Total item quantity (:total) must equal the outbound package quantity (:packages).', [
+                    'total' => $requestedQuantity,
+                    'packages' => $packageQuantity,
+                ]),
             );
         }
     }
@@ -521,7 +534,7 @@ class OutboundInventoryService
     private function assertIdempotentSubmittedPayload(Outbound $outbound, array $items, string $action): Outbound
     {
         if ($action !== 'submit') {
-            $this->fail('outbound', 'Items in validation can only accept an identical submit retry.');
+            $this->fail('outbound', __('Items in validation can only accept an identical submit retry.'));
         }
 
         $existingMovements = OutboundWarehouseItems::query()
@@ -531,7 +544,7 @@ class OutboundInventoryService
             ->get();
 
         if ($existingMovements->count() !== count($items)) {
-            $this->fail('items', 'The submitted items differ from the release already in validation.');
+            $this->fail('items', __('The submitted items differ from the release already in validation.'));
         }
 
         $existingByPair = $existingMovements->keyBy(
@@ -547,7 +560,7 @@ class OutboundInventoryService
                 || ($item['id'] !== null && (int) $movement->id !== $item['id'])
                 || ! $this->sameNumber((float) $movement->quantity, $item['quantity'])
                 || ! $this->sameNullableNumber($movement->other_quantity, $item['other_quantity'])) {
-                $this->fail('items', 'The submitted items differ from the release already in validation.');
+                $this->fail('items', __('The submitted items differ from the release already in validation.'));
             }
         }
 
@@ -562,14 +575,14 @@ class OutboundInventoryService
             OutboundStatus::WH_RELEASE_PRODUCT,
             OutboundStatus::NEED_REVISION,
         ], true)) {
-            $this->fail('outbound', 'Products cannot be edited at the current outbound status.');
+            $this->fail('outbound', __('Products cannot be edited at the current outbound status.'));
         }
     }
 
     private function assertNotApproved(Outbound $outbound): void
     {
         if ((int) $outbound->status_id === OutboundStatus::APPROVED) {
-            $this->fail('outbound', 'Approved outbounds cannot be modified or deleted.');
+            $this->fail('outbound', __('Approved outbounds cannot be modified or deleted.'));
         }
     }
 
@@ -577,7 +590,7 @@ class OutboundInventoryService
     {
         $normalised = filter_var($value, FILTER_VALIDATE_INT);
         if ($normalised === false || $normalised <= 0) {
-            $this->fail($key, 'The selected identifier is invalid.');
+            $this->fail($key, __('The selected identifier is invalid.'));
         }
 
         return $normalised;
@@ -595,12 +608,12 @@ class OutboundInventoryService
     private function positiveNumber(mixed $value, string $key): float
     {
         if (! is_numeric($value)) {
-            $this->fail($key, 'The quantity must be greater than zero.');
+            $this->fail($key, __('The quantity must be greater than zero.'));
         }
 
         $normalised = round((float) $value, 3);
         if ($normalised <= 0) {
-            $this->fail($key, 'The quantity must be at least 0.001.');
+            $this->fail($key, __('The quantity must be at least 0.001.'));
         }
 
         return $normalised;
@@ -613,12 +626,12 @@ class OutboundInventoryService
         }
 
         if (! is_numeric($value)) {
-            $this->fail($key, 'The secondary quantity must be zero or greater.');
+            $this->fail($key, __('The secondary quantity must be zero or greater.'));
         }
 
         $normalised = round((float) $value, 3);
         if ($normalised < 0) {
-            $this->fail($key, 'The secondary quantity must be zero or greater.');
+            $this->fail($key, __('The secondary quantity must be zero or greater.'));
         }
 
         return $normalised;

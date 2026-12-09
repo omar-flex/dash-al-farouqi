@@ -1,3 +1,11 @@
+@php
+    // An outbound can release stock from several inbounds of one customer.
+    $inbounds = $outbound->inbounds();
+    $originCountries = $inbounds->contains(fn ($inbound) => ! $inbound->Country)
+        ? collect()
+        : $inbounds->map(fn ($inbound) => $inbound->Country->name)->unique();
+    $warehouseCodes = $inbounds->map(fn ($inbound) => $inbound->Warehouse?->code)->filter()->unique();
+@endphp
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
@@ -57,9 +65,13 @@
         <tr>
             <td>{{ $outbound->outbound_number }}</td>
             <td>{{ \Illuminate\Support\Carbon::parse($outbound->manifest_date)->format('Y/m/d') }}</td>
-            <td>{{ $outbound->EnterRequest->bound_number }}</td>
+            <td>
+                @foreach($inbounds as $inbound)
+                    <div>{{ $inbound->bound_number }}</div>
+                @endforeach
+            </td>
             <td>{{ $outbound->customs_entry_center }}</td>
-            <td>{{ $outbound->EnterRequest->Customer->name }}</td>
+            <td>{{ $inbounds->first()?->Customer?->name }}</td>
         </tr>
         </tbody>
     </table>
@@ -135,7 +147,7 @@
         <table class="table border-0 mt-3 ">
             <thead>
             <tr>
-                @if($outbound->EnterRequest->country_id)
+                @if($originCountries->isNotEmpty())
                     <th class="border-0">المنشأ</th>
                 @endif
                 <th class="border-0">عدد الطرود</th>
@@ -145,8 +157,8 @@
             </thead>
             <tbody>
             <tr>
-                @if($outbound->EnterRequest->country_id)
-                    <td class="text-gray-600 border-0">{{$outbound->EnterRequest->Country->name}}</td>
+                @if($originCountries->isNotEmpty())
+                    <td class="text-gray-600 border-0">{{ $originCountries->implode('، ') }}</td>
                 @endif
                 <td class="text-gray-600 border-0"><span class="fw-bold mx-1"> ({{$outbound->quantity_packages}})</span>طرد</td>
                 <td class="text-gray-600 border-0"><span class="fw-bold mx-1"> ({{$outbound->gross_weight}})</span>كغم</td>
@@ -158,7 +170,7 @@
         <div class="mt-2">
             <span class="fw-bold">موقع التخزين :</span>
             <span class="mx-1 text-gray-600">تم التحميل من مستودع  </span>
-            <span class="fw-bold">({{$outbound->EnterRequest->Warehouse?->code}})</span>
+            <span class="fw-bold">({{ $warehouseCodes->implode('، ') }})</span>
         </div>
         @if($outbound->notes)
             <div class="mt-3">

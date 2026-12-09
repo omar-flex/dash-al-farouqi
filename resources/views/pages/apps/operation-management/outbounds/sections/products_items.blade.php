@@ -1,5 +1,7 @@
 @php
     $productRows = $warehouseItems->isNotEmpty() ? $warehouseItems : collect([null]);
+    // With several inbounds on one outbound, each stock line names its inbound.
+    $showStockInbound = count($outbound->enterRequestIds()) > 1;
 @endphp
 
 <div id="product_rows">
@@ -34,7 +36,7 @@
                 <div class="col-3 mb-2 search-wrapper">
                     <select data-field="warehouse_item_id"
                             class="form-select form-select-solid-bg form-select-sm mb-2 warehouse-items"
-                            data-placeholder="Product / batch" @disabled($disabled)>
+                            data-placeholder="{{ __('Product / batch') }}" @disabled($disabled)>
                         <option></option>
                         @foreach($selectableWarehouseItems as $stockItem)
                             @php
@@ -59,6 +61,9 @@
                                     - BN {{ $stockItem->batch_number }}
                                 @endif
                                 - #{{ $stockItem->id }}
+                                @if($showStockInbound)
+                                    · {{ $stockItem->EnterRequest?->bound_number }}
+                                @endif
                             </option>
                         @endforeach
                     </select>
@@ -67,7 +72,7 @@
                 <div class="col-1 mb-2">
                     <input type="number" min="0.001" step="0.001"
                            class="form-control form-control-sm quantities"
-                           data-field="quantity" placeholder="Qty"
+                           data-field="quantity" placeholder="{{ __('Qty') }}"
                            value="{{ $outboundItem?->quantity }}"
                            @disabled($disabled)
                            @if($selectedAvailable !== null) max="{{ $selectedAvailable }}" @endif/>
@@ -76,7 +81,7 @@
                 <div class="col-1 mb-2">
                     <input type="number" min="0" step="0.001"
                            class="form-control form-control-sm other_quantities"
-                           data-field="other_quantity" placeholder="Other Qty"
+                           data-field="other_quantity" placeholder="{{ __('Other Qty') }}"
                            value="{{ $outboundItem?->other_quantity }}"
                            @disabled($disabled)
                            @if($selectedOtherAvailable !== null) max="{{ $selectedOtherAvailable }}" @endif/>
@@ -84,7 +89,7 @@
 
                 <div class="col mb-2">
                     <input class="form-control form-control-solid-bg form-control-sm barcode"
-                           placeholder="Barcode" type="text" readonly
+                           placeholder="{{ __('Barcode') }}" type="text" readonly
                            value="{{ $selectedWarehouseItem?->Product?->barcode }}"/>
                 </div>
 
@@ -96,7 +101,7 @@
 
                 <div class="col mb-2">
                     <input class="form-control form-control-solid-bg form-control-sm unit_measure"
-                           placeholder="UoM" type="text" readonly
+                           placeholder="{{ __('UoM') }}" type="text" readonly
                            value="{{ $selectedWarehouseItem?->Product?->UnitMeasure?->name }}"/>
                 </div>
 
@@ -108,7 +113,7 @@
                 <div class="col-md-2 mb-2">
                     <select data-field="outbound_car_id"
                             class="form-select form-select-solid-bg form-select-sm mb-2 cars"
-                            data-placeholder="Car" @disabled($disabled)>
+                            data-placeholder="{{ __('Car') }}" @disabled($disabled)>
                         <option></option>
                         @foreach($cars as $car)
                             <option value="{{ $car->id }}" @selected($outboundItem?->outbound_car_id === $car->id)>

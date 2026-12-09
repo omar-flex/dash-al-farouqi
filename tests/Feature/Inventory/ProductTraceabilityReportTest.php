@@ -234,6 +234,7 @@ class ProductTraceabilityReportTest extends TestCase
         $outbound = DB::table('outbounds')->insertGetId([
             'enter_request_id' => $inbound, 'date' => $date, 'outbound_number' => $reference, 'status_id' => $status,
         ]);
+        DB::table('outbound_enter_request')->insert(['outbound_id' => $outbound, 'enter_request_id' => $inbound]);
         DB::table('outbound_warehouse_items')->insert([
             'outbound_id' => $outbound, 'warehouse_item_id' => $stock,
             'quantity' => $quantity, 'other_quantity' => $other, 'location' => 'W-OLD-H-A',

@@ -58,9 +58,11 @@ class ProductTraceabilityReport
 
         $outbounds = $stock
             ->join('outbound_warehouse_items as movement', 'movement.warehouse_item_id', '=', 'stock.id')
-            ->join('outbounds as outbound', function ($join): void {
-                $join->on('outbound.id', '=', 'movement.outbound_id')
-                    ->on('outbound.enter_request_id', '=', 'inbound.id');
+            ->join('outbounds as outbound', 'outbound.id', '=', 'movement.outbound_id')
+            // The outbound must be linked to the stock's inbound (one outbound can cover several).
+            ->join('outbound_enter_request as inbound_link', function ($join): void {
+                $join->on('inbound_link.outbound_id', '=', 'outbound.id')
+                    ->on('inbound_link.enter_request_id', '=', 'inbound.id');
             })
             ->whereIntegerInRaw('outbound.status_id', InventoryBalanceCalculator::OFFICIAL_STATUSES)
             ->where('outbound.date', '<=', $filters['to_date'])

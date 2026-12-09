@@ -60,14 +60,15 @@ class EnterRequest extends Model
             });
     }
 
+    /** Every outbound that releases stock from this inbound, alone or together with other inbounds. */
     public function Outbounds()
     {
-        return $this->hasMany(Outbound::class, 'enter_request_id');
+        return $this->belongsToMany(Outbound::class, Outbound::ENTER_REQUEST_PIVOT);
     }
 
     public function LastOutbound()
     {
-        return Outbound::where('enter_request_id', Arr::get($this->attributes, 'id'))
+        return $this->Outbounds()
             ->orderBy('date', 'desc')
             ->whereIn('status_id', [OutboundStatus::VALIDATION, OutboundStatus::AUTHORIZATION, OutboundStatus::APPROVED])
             ->first();

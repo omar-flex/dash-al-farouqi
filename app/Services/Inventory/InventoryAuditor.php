@@ -231,6 +231,11 @@ class InventoryAuditor
             ->leftJoin('warehouse_items as wi', 'wi.id', '=', 'movement.warehouse_item_id')
             ->leftJoin('outbounds as outbound', 'outbound.id', '=', 'movement.outbound_id')
             ->leftJoin('outbound_cars as car', 'car.id', '=', 'movement.outbound_car_id')
+            // An outbound can release stock from any inbound it is linked to.
+            ->leftJoin('outbound_enter_request as inbound_link', function ($join): void {
+                $join->on('inbound_link.outbound_id', '=', 'movement.outbound_id')
+                    ->on('inbound_link.enter_request_id', '=', 'wi.enter_request_id');
+            })
             ->select([
                 'movement.id',
                 'movement.quantity',
@@ -242,6 +247,7 @@ class InventoryAuditor
                 'wi.enter_request_id as warehouse_enter_request_id',
                 'outbound.id as existing_outbound_id',
                 'outbound.enter_request_id as outbound_enter_request_id',
+                'inbound_link.id as inbound_link_id',
                 'car.id as existing_car_id',
                 'car.outbound_id as car_outbound_id',
             ])
@@ -298,11 +304,12 @@ class InventoryAuditor
 
             if ($movement->existing_warehouse_item_id !== null
                 && $movement->existing_outbound_id !== null
+                && $movement->inbound_link_id === null
                 && (int) $movement->warehouse_enter_request_id !== (int) $movement->outbound_enter_request_id) {
                 $issues[] = $this->issue(
                     'ledger_enter_request_mismatch',
                     'critical',
-                    'Movement stock and outbound declaration belong to different inbound declarations.',
+                    'Movement stock does not belong to any inbound declaration of its outbound declaration.',
                     ...$base,
                     expected: $movement->warehouse_enter_request_id,
                     actual: $movement->outbound_enter_request_id,

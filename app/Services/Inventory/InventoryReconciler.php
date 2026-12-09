@@ -715,8 +715,8 @@ class InventoryReconciler
             $errors[] = "$path vehicle does not belong to its outbound declaration.";
         }
         if ($warehouseItem !== null && $outbound !== null
-            && (int) $warehouseItem->enter_request_id !== (int) $outbound->enter_request_id) {
-            $errors[] = "$path warehouse item and outbound belong to different inbound declarations.";
+            && ! in_array((int) $warehouseItem->enter_request_id, $outbound->enterRequestIds(), true)) {
+            $errors[] = "$path warehouse item does not belong to an inbound declaration of its outbound.";
         }
         if ($outbound !== null
             && ! in_array((int) $outbound->status_id, InventoryBalanceCalculator::RESERVING_STATUSES, true)) {
