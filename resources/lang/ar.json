@@ -415,6 +415,7 @@
     "The warehouse item payload is invalid.": "بيانات بند المستودع غير صالحة.",
     "This is a read-only check. It will not change stock quantities.": "هذا فحص للقراءة فقط، ولن يغيّر كميات المخزون.",
     "This is a secure area of the application. Please confirm your password before continuing.": "هذه منطقة آمنة من التطبيق. يرجى تأكيد كلمة المرور قبل المتابعة.",
+    "This location cannot be deleted because stock is recorded on its lines.": "لا يمكن حذف هذا الموقع لوجود بضاعة مسجّلة على خطوطه.",
     "This warehouse item does not have a secondary quantity.": "بند المستودع هذا لا يحتوي على كمية إضافية.",
     "To Date": "إلى تاريخ",
     "Too long": "الرقم طويل جدًا",

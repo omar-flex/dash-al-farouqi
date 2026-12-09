@@ -11,6 +11,7 @@ use App\Http\Requests\WarehouseManagement\WarehouseRequest;
 use App\Models\LocationLine;
 use App\Models\StorageCategory;
 use App\Models\Warehouse;
+use App\Models\WarehouseItems;
 use App\Models\WarehouseLocation;
 use Illuminate\Http\Request;
 use Illuminate\Support\Arr;
@@ -93,10 +94,19 @@ use Illuminate\Support\Arr;
         return response()->json(['message' => __('Update Successfully'), 'status' => 200]);
     }
 
-    public function destroy(Warehouse $location)
+    public function destroy(WarehouseLocation $location)
     {
         if (!auth()->user()->can('delete_' . $this->resource))
             abort(403);
+
+        // Deleting a location deletes its lines, which would unlink any stock recorded on them.
+        $hasStock = WarehouseItems::whereIn('location_line_id', $location->Lines()->select('id'))->exists();
+
+        if ($hasStock) {
+            return response()->json([
+                'message' => __('This location cannot be deleted because stock is recorded on its lines.'),
+            ], 422);
+        }
 
         $location->delete();
     }
