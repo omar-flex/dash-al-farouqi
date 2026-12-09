@@ -11,7 +11,9 @@ use App\Models\EnterRequestStatus;
 use App\Models\Product;
 use App\Models\Warehouse;
 use App\Models\WarehouseItems;
+use App\Models\WarehouseReportTemplate;
 use App\Services\Inventory\InventoryBalanceCalculator;
+use App\Services\Reports\WarehouseReportColumns;
 use Illuminate\Support\Facades\DB;
 
 class WarehouseController extends Controller
@@ -65,7 +67,17 @@ class WarehouseController extends Controller
 
         $warehouses = Warehouse::get(['id', 'code']);
 
-        return view('pages.reports.list', compact('customers', 'warehouses', 'products', 'enterRequests'));
+        $reportColumns = WarehouseReportColumns::all();
+        $reportColumnGroups = WarehouseReportColumns::groups();
+        $reportTemplates = WarehouseReportTemplate::query()
+            ->where('user_id', auth()->id())
+            ->orderBy('name')
+            ->get(['id', 'name', 'columns']);
+
+        return view('pages.reports.list', compact(
+            'customers', 'warehouses', 'products', 'enterRequests',
+            'reportColumns', 'reportColumnGroups', 'reportTemplates'
+        ));
     }
 
     public function reportDisclosure()
@@ -86,12 +98,20 @@ class WarehouseController extends Controller
             ->selectRaw('SUM(COALESCE(outbound_warehouse_items.quantity, 0)) as outbound_quantity')
             ->selectRaw('SUM(COALESCE(outbound_warehouse_items.custom_value, 0)) as outbound_custom_value')
             ->selectRaw('SUM(COALESCE(outbound_warehouse_items.gross_weight, 0)) as outbound_gross_weight')
+            ->selectRaw('SUM(COALESCE(outbound_warehouse_items.net_weight, 0)) as outbound_net_weight')
+            ->selectRaw('SUM(COALESCE(outbound_warehouse_items.other_quantity, 0)) as outbound_other_quantity')
             ->selectRaw('MAX(outbounds.date) as last_outbound_date');
 
         $items = WarehouseItems::query()
             ->join('enter_requests', 'enter_requests.id', '=', 'warehouse_items.enter_request_id')
             ->join('customers', 'customers.id', '=', 'enter_requests.customer_id')
             ->join('products', 'products.id', '=', 'warehouse_items.product_id')
+            ->leftJoin('unit_measures as item_unit', 'item_unit.id', '=', 'products.unit_measure_id')
+            ->leftJoin('location_lines as item_line', 'item_line.id', '=', 'warehouse_items.location_line_id')
+            ->leftJoin('warehouse_locations as item_location', 'item_location.id', '=', 'item_line.location_id')
+            ->leftJoin('warehouses as item_warehouse', 'item_warehouse.id', '=', 'item_location.warehouse_id')
+            ->leftJoin('countries as origin_country', 'origin_country.id', '=', 'enter_requests.country_id')
+            ->leftJoin('clearance_companies as clearance_company', 'clearance_company.id', '=', 'enter_requests.clearance_company_id')
             ->leftJoinSub($outboundTotals, 'outbound_totals', function ($join) {
                 $join->on('outbound_totals.warehouse_item_id', '=', 'warehouse_items.id');
             })
@@ -128,12 +148,25 @@ class WarehouseController extends Controller
                 'warehouse_items.quantity',
                 'warehouse_items.custom_value',
                 'warehouse_items.gross_weight',
+                'warehouse_items.net_weight',
+                'warehouse_items.other_quantity',
+                'warehouse_items.cpm',
+                'warehouse_items.custom_tariff_code',
+                'warehouse_items.level',
+                'warehouse_items.pallet',
                 'warehouse_items.batch_number',
                 'customers.id as customer_id',
                 'customers.name as customer_name',
                 'customers.tax_number as customer_tax_number',
                 'products.name as product_name',
                 'products.barcode as product_barcode',
+                'item_unit.name as unit_measure',
+                'item_warehouse.code as warehouse_code',
+                'item_location.code as location_code',
+                'item_line.code as line_code',
+                'origin_country.name as country_name',
+                'clearance_company.name as clearance_company_name',
+                'enter_requests.manifest_date',
                 'enter_requests.id as enter_request_id',
                 'enter_requests.bound_number',
                 'enter_requests.date as inbound_date',
@@ -144,23 +177,42 @@ class WarehouseController extends Controller
                 DB::raw('COALESCE(warehouse_items.quantity, 0) - COALESCE(outbound_totals.outbound_quantity, 0) as remaining_quantity'),
                 DB::raw('COALESCE(warehouse_items.custom_value, 0) - COALESCE(outbound_totals.outbound_custom_value, 0) as remaining_custom_value'),
                 DB::raw('COALESCE(warehouse_items.gross_weight, 0) - COALESCE(outbound_totals.outbound_gross_weight, 0) as remaining_gross_weight'),
+                DB::raw('COALESCE(warehouse_items.net_weight, 0) - COALESCE(outbound_totals.outbound_net_weight, 0) as remaining_net_weight'),
+                DB::raw('CASE WHEN warehouse_items.other_quantity IS NULL THEN NULL '
+                    .'ELSE warehouse_items.other_quantity - COALESCE(outbound_totals.outbound_other_quantity, 0) END as remaining_other_quantity'),
+                DB::raw('COALESCE(outbound_totals.outbound_quantity, 0) as outbound_quantity'),
                 DB::raw('outbound_totals.last_outbound_date'),
             ]);
+
+        // Same "WH-location-line-level-pallet" format the outbound screens use.
+        $items->each(function ($item) {
+            $item->location = collect([
+                $item->warehouse_code,
+                $item->location_code,
+                $item->line_code,
+                $item->level,
+                $item->pallet,
+            ])->filter(fn ($value) => $value !== null && $value !== '')->implode('-');
+        });
+
+        $columns = WarehouseReportColumns::resolve(request('columns'));
+        $columnDefinitions = WarehouseReportColumns::all();
 
         $customerGroups = $items
             ->groupBy('customer_id')
             ->map(function ($customerItems) {
                 $customer = $customerItems->first();
 
+                $totals = collect(WarehouseReportColumns::totalled())
+                    ->mapWithKeys(fn (string $key) => [$key => $customerItems->sum($key)])
+                    ->all();
+
                 return (object) [
                     'id' => $customer->customer_id,
                     'name' => $customer->customer_name,
                     'tax_number' => $customer->customer_tax_number,
                     'items' => $customerItems,
-                    'total_quantity' => $customerItems->sum('quantity'),
-                    'total_remaining' => $customerItems->sum('remaining_quantity'),
-                    'total_custom_value' => $customerItems->sum('remaining_custom_value'),
-                    'total_gross_weight' => $customerItems->sum('remaining_gross_weight'),
+                    'totals' => $totals,
                 ];
             })
             ->values();
@@ -170,7 +222,9 @@ class WarehouseController extends Controller
             $warehouse = Warehouse::firstWhere('id', request('warehouse_id'));
         }
 
-        return view('pages.reports.warehouse-disclosure', compact('customerGroups', 'fromDate', 'toDate', 'warehouse'));
+        return view('pages.reports.warehouse-disclosure', compact(
+            'customerGroups', 'fromDate', 'toDate', 'warehouse', 'columns', 'columnDefinitions'
+        ));
     }
 
     public function create()

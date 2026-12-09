@@ -14,6 +14,7 @@ use App\Http\Controllers\ProductController;
 use App\Http\Controllers\WarehouseManagement\LocationController;
 use App\Http\Controllers\WarehouseManagement\ProductTraceabilityController;
 use App\Http\Controllers\WarehouseManagement\WarehouseController;
+use App\Http\Controllers\WarehouseManagement\WarehouseReportTemplateController;
 use App\Models\EnterRequest;
 use App\Services\Inventory\InventoryAuditor;
 use Illuminate\Support\Facades\Route;
@@ -69,6 +70,8 @@ Route::middleware(['auth'])->group(function () {
 
     Route::get('warehouses-report', [WarehouseController::class, 'report'])->name('warehouses.report');
     Route::get('warehouses-report/products', [WarehouseController::class, 'reportDisclosure'])->name('warehouses.report.products');
+    Route::post('warehouses-report/templates', [WarehouseReportTemplateController::class, 'store'])->name('warehouses.report.templates.store');
+    Route::delete('warehouses-report/templates/{template}', [WarehouseReportTemplateController::class, 'destroy'])->name('warehouses.report.templates.destroy');
     Route::get('warehouses-report/product-traceability', ProductTraceabilityController::class)->name('warehouses.traceability');
     Route::get('warehouses-report/product-traceability/products', [ProductTraceabilityController::class, 'products'])->name('warehouses.traceability.products');
 

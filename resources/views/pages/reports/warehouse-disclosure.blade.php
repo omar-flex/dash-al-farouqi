@@ -52,41 +52,39 @@
             إلى {{ \Carbon\Carbon::parse($toDate)->format('d/m/Y') }}</p>
     </div>
 
+    @php
+        $twoDecimalColumns = [
+            'custom_value', 'remaining_custom_value',
+            'gross_weight', 'remaining_gross_weight',
+            'net_weight', 'remaining_net_weight',
+        ];
+        $formatNumber = fn (string $key, $value) => match (true) {
+            $value === null || $value === '' => '',
+            in_array($key, $twoDecimalColumns, true) => number_format((float) $value, 2),
+            $key === 'cpm' => number_format((float) $value, 3),
+            default => $value,
+        };
+        $formatTotal = $formatNumber;
+        $formatDate = fn ($date) => $date ? \Carbon\Carbon::parse($date)->format('d/m/Y') : '-';
+    @endphp
+
     <table class="table table-bordered mt-3 text-center">
         <thead>
         <tr>
-            <th>تسلسل</th>
-            <th>رقم البيان</th>
-            <th>ﻭﺻﻒ ﺍﻟﺒﻀﺎﻋﺔ</th>
-            <th>ﺍﻟﻜﻤﻴﺔ</th>
-            <th>ﺍﻟﻤﺘﺒﻘﻲ</th>
-            <th>القيمة الجمركية</th>
-            <th>الوزن الإجمالي</th>
-            <th>ﺕ.ﺇﺩﺧﺎﻝ</th>
-            <th>ﺕ.ﺇﺧﺮﺍﺝ</th>
-            <th>ﺕ.ﺇﻧﺘﻬﺎﺀ</th>
-            <th>الرقم</th>
-            <th>نوع البيان</th>
-            <th>سنة</th>
-            <th>مركز</th>
+            @foreach($columns as $key)
+                <th>{{ $columnDefinitions[$key]['label'] }}</th>
+            @endforeach
         </tr>
         </thead>
         <tbody>
         @foreach($customerGroups as $customer)
             <tr>
-                <td colspan="14" style="background: #0B0C10; color: #fff; font-size: 20px">
+                <td colspan="{{ count($columns) }}" style="background: #0B0C10; color: #fff; font-size: 20px">
                     {{ $customer->name }} - {{ $customer->tax_number }}
                 </td>
             </tr>
 
-            <tr style="background: #eaeaea; font-weight: bold;">
-                <td colspan="3"></td>
-                <td class="text-danger">{{ $customer->total_quantity }}</td>
-                <td class="text-danger">{{ $customer->total_remaining }}</td>
-                <td class="text-danger">{{ number_format($customer->total_custom_value, 2) }}</td>
-                <td class="text-danger">{{ number_format($customer->total_gross_weight, 2) }}</td>
-                <td colspan="7"></td>
-            </tr>
+            @include('pages.reports.partials.warehouse-disclosure-totals')
 
             @foreach($customer->items as $item)
                 @php
@@ -95,49 +93,59 @@
                         : ($loop->iteration % 2 === 0 ? 'odd' : '');
                 @endphp
                 <tr>
-                    <td class="{{ $loopClass }}">{{ $loop->iteration }}</td>
-                    <td class="{{ $loopClass }}">{{ $item->bound_number }}</td>
-                    <td class="{{ $loopClass }}" style="font-size:10px" width="400px">
-                        {{ $item->product_name }} - {{ $item->product_barcode }} - {{ $item->batch_number }}
-                    </td>
-                    <td class="{{ $loopClass }}">{{ $item->quantity }}</td>
-                    <td class="{{ $loopClass }}">
-                        {{ $item->remaining_quantity }}
-                        @if($item->remaining_quantity < 0)
-                            <span title="صرف زائد">⚠</span>
-                        @endif
-                    </td>
-                    <td class="{{ $loopClass }}">{{ number_format($item->remaining_custom_value, 2) }}</td>
-                    <td class="{{ $loopClass }}">{{ number_format($item->remaining_gross_weight, 2) }}</td>
-                    <td class="{{ $loopClass }}">
-                        {{ \Carbon\Carbon::parse($item->inbound_date)->format('d/m/Y') }}
-                    </td>
-                    <td class="{{ $loopClass }}">
-                        {{ $item->last_outbound_date
-                            ? \Carbon\Carbon::parse($item->last_outbound_date)->format('d/m/Y')
-                            : '-' }}
-                    </td>
-                    <td class="{{ $loopClass }}">
-                        {{ \Carbon\Carbon::parse($item->inbound_date)->addYears(3)->format('d/m/Y') }}
-                    </td>
-                    <td class="{{ $loopClass }}">{{ $item->manifest_bound_number }}</td>
-                    <td class="{{ $loopClass }}">{{ $item->manifest_type_number }}</td>
-                    <td class="{{ $loopClass }}">{{ $item->manifest_year }}</td>
-                    <td class="{{ $loopClass }}">{{ $item->customs_entry_center }}</td>
+                    @foreach($columns as $key)
+                        @switch($key)
+                            @case('sequence')
+                                <td class="{{ $loopClass }}">{{ $loop->parent->iteration }}</td>
+                                @break
+                            @case('description')
+                                <td class="{{ $loopClass }}" style="font-size:10px" width="400px">
+                                    {{ $item->product_name }} - {{ $item->product_barcode }} - {{ $item->batch_number }}
+                                </td>
+                                @break
+                            @case('product_name')
+                                <td class="{{ $loopClass }}" style="font-size:10px">{{ $item->product_name }}</td>
+                                @break
+                            @case('barcode')
+                                <td class="{{ $loopClass }}">{{ $item->product_barcode }}</td>
+                                @break
+                            @case('location')
+                                <td class="{{ $loopClass }}" style="white-space: nowrap" dir="ltr">{{ $item->location }}</td>
+                                @break
+                            @case('remaining_quantity')
+                            @case('remaining_other_quantity')
+                                <td class="{{ $loopClass }}">
+                                    {{ $item->{$key} }}
+                                    @if($item->{$key} !== null && $item->{$key} < 0)
+                                        <span title="صرف زائد">⚠</span>
+                                    @endif
+                                </td>
+                                @break
+                            @case('inbound_date')
+                            @case('manifest_date')
+                            @case('last_outbound_date')
+                                <td class="{{ $loopClass }}">{{ $formatDate($item->{$key}) }}</td>
+                                @break
+                            @case('expiry_date')
+                                <td class="{{ $loopClass }}">
+                                    {{ \Carbon\Carbon::parse($item->inbound_date)->addYears(3)->format('d/m/Y') }}
+                                </td>
+                                @break
+                            @case('country')
+                                <td class="{{ $loopClass }}">{{ $item->country_name }}</td>
+                                @break
+                            @case('clearance_company')
+                                <td class="{{ $loopClass }}">{{ $item->clearance_company_name }}</td>
+                                @break
+                            @default
+                                <td class="{{ $loopClass }}">{{ $formatNumber($key, $item->{$key}) }}</td>
+                        @endswitch
+                    @endforeach
                 </tr>
             @endforeach
 
-            <tr style="background: #eaeaea; font-weight: bold;">
-                <td colspan="3"></td>
-                <td class="text-danger">{{ $customer->total_quantity }}</td>
-                <td class="text-danger">{{ $customer->total_remaining }}</td>
-                <td class="text-danger">{{ number_format($customer->total_custom_value, 2) }}</td>
-                <td class="text-danger">{{ number_format($customer->total_gross_weight, 2) }}</td>
-                <td colspan="7"></td>
-            </tr>
+            @include('pages.reports.partials.warehouse-disclosure-totals')
         @endforeach
-
-
         </tbody>
     </table>
 
