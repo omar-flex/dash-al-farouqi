@@ -22,6 +22,7 @@
                 $selectedAvailable = $selectedBalanceItem
                     ? (float) ($selectedBalanceItem->calculated_available_quantity ?? $selectedBalanceItem->remaining_quantity)
                     : null;
+                $selectedOtherAvailable = $selectedBalanceItem?->calculated_available_other_quantity;
             @endphp
 
             <div class="row px-3" data-repeater-products-item
@@ -51,6 +52,7 @@
                                     data-unit-measure="{{ $stockItem?->Product?->UnitMeasure?->name }}"
                                     data-location="{{ $stockLocation }}"
                                     data-available="{{ $stockItem->calculated_available_quantity ?? $stockItem->remaining_quantity }}"
+                                    data-other-available="{{ $stockItem->calculated_available_other_quantity }}"
                                     @selected($outboundItem?->warehouse_item_id === $stockItem->id)>
                                 {{ $stockItem?->Product?->name }}
                                 @if($stockItem->batch_number !== null && $stockItem->batch_number !== '')
@@ -76,7 +78,8 @@
                            class="form-control form-control-sm other_quantities"
                            data-field="other_quantity" placeholder="Other Qty"
                            value="{{ $outboundItem?->other_quantity }}"
-                           @disabled($disabled)/>
+                           @disabled($disabled)
+                           @if($selectedOtherAvailable !== null) max="{{ $selectedOtherAvailable }}" @endif/>
                 </div>
 
                 <div class="col mb-2">

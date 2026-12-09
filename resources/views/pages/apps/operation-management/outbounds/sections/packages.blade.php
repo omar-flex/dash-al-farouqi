@@ -107,13 +107,25 @@
         function setWarehouseItemDetails(select) {
             const row = select.closest('[data-repeater-products-item]');
             const option = select.find('option:selected');
-            let available = Number(option.attr('data-available') || 0);
+            const available = Math.max(Number(option.attr('data-available') || 0), 0);
+            const otherAvailableAttr = option.attr('data-other-available');
+            const hasOtherQuantity = otherAvailableAttr !== undefined && otherAvailableAttr !== '';
+            const otherAvailable = hasOtherQuantity ? Math.max(Number(otherAvailableAttr), 0) : null;
 
             row.find('.barcode').val(option.attr('data-barcode') || '');
             row.find('.batch_number').val(option.attr('data-batch-number') || '');
             row.find('.unit_measure').val(option.attr('data-unit-measure') || '');
             row.find('.location').val(option.attr('data-location') || '');
-            row.find('.quantities').attr('max', available > 0 ? available : 0);
+
+            // Prefill with what is still available in the warehouse for this item.
+            row.find('.quantities').attr('max', available).val(option.val() ? available : '');
+
+            const otherInput = row.find('.other_quantities');
+            if (hasOtherQuantity) {
+                otherInput.attr('max', otherAvailable).val(otherAvailable);
+            } else {
+                otherInput.removeAttr('max').val('');
+            }
         }
 
         function sumQuantities() {
