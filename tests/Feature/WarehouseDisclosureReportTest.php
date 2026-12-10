@@ -127,6 +127,27 @@ class WarehouseDisclosureReportTest extends TestCase
         $response->assertSee('صرف زائد');
     }
 
+    public function test_remaining_value_and_weight_follow_the_remaining_quantity(): void
+    {
+        // An exit declaration listed more value and weight than the share of the
+        // 10 pieces released (share: 100 value, 50 kg), while 40 pieces remain.
+        DB::table('outbound_warehouse_items')
+            ->where('warehouse_item_id', 2)
+            ->update(['custom_value' => 900, 'gross_weight' => 400, 'net_weight' => 400]);
+        DB::table('warehouse_items')->where('id', 2)->update(['net_weight' => 250]);
+
+        $response = $this->get(route('warehouses.report.products', [
+            'from_date' => '2025-01-01',
+            'to_date' => '2025-06-30',
+        ]));
+
+        $item = $response->viewData('customerGroups')->first()->items->firstWhere('id', 2);
+        $this->assertSame(40.0, (float) $item->remaining_quantity);
+        $this->assertSame(400.0, (float) $item->remaining_custom_value);
+        $this->assertSame(200.0, (float) $item->remaining_gross_weight);
+        $this->assertSame(200.0, (float) $item->remaining_net_weight);
+    }
+
     public function test_it_keeps_customer_warehouse_product_and_inbound_filters(): void
     {
         $response = $this->get(route('warehouses.report.products', [

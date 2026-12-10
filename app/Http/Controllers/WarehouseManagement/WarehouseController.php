@@ -175,9 +175,9 @@ class WarehouseController extends Controller
                 'enter_requests.manifest_year',
                 'enter_requests.customs_entry_center',
                 DB::raw('COALESCE(warehouse_items.quantity, 0) - COALESCE(outbound_totals.outbound_quantity, 0) as remaining_quantity'),
-                DB::raw('COALESCE(warehouse_items.custom_value, 0) - COALESCE(outbound_totals.outbound_custom_value, 0) as remaining_custom_value'),
-                DB::raw('COALESCE(warehouse_items.gross_weight, 0) - COALESCE(outbound_totals.outbound_gross_weight, 0) as remaining_gross_weight'),
-                DB::raw('COALESCE(warehouse_items.net_weight, 0) - COALESCE(outbound_totals.outbound_net_weight, 0) as remaining_net_weight'),
+                DB::raw($this->remainingShareSql('custom_value').' as remaining_custom_value'),
+                DB::raw($this->remainingShareSql('gross_weight').' as remaining_gross_weight'),
+                DB::raw($this->remainingShareSql('net_weight').' as remaining_net_weight'),
                 DB::raw('CASE WHEN warehouse_items.other_quantity IS NULL THEN NULL '
                     .'ELSE warehouse_items.other_quantity - COALESCE(outbound_totals.outbound_other_quantity, 0) END as remaining_other_quantity'),
                 DB::raw('COALESCE(outbound_totals.outbound_quantity, 0) as outbound_quantity'),
@@ -286,5 +286,23 @@ class WarehouseController extends Controller
         }
 
         $warehouse->delete();
+    }
+
+    /**
+     * Value or weight still in the warehouse for a stock item: the item's share
+     * for the quantity that remains (unit value at inbound x remaining quantity).
+     *
+     * Subtracting the values typed on exit declarations instead drove balances
+     * negative whenever a declaration listed more than the inbound share while
+     * goods were still in stock. A stock item without quantity keeps the old
+     * subtraction, since it has no unit value.
+     */
+    private function remainingShareSql(string $column): string
+    {
+        $remainingQuantity = 'COALESCE(warehouse_items.quantity, 0) - COALESCE(outbound_totals.outbound_quantity, 0)';
+
+        return 'CASE WHEN COALESCE(warehouse_items.quantity, 0) > 0'
+            ." THEN COALESCE(warehouse_items.{$column}, 0) * ({$remainingQuantity}) / warehouse_items.quantity"
+            ." ELSE COALESCE(warehouse_items.{$column}, 0) - COALESCE(outbound_totals.outbound_{$column}, 0) END";
     }
 }
