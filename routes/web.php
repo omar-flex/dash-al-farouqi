@@ -89,7 +89,11 @@ Route::middleware(['auth'])->group(function () {
         ->prefix('manifest-authorizations')
         ->middleware('role:administrator')
         ->group(function () {
+            Route::get('inbounds/matching', [InboundsController::class, 'matching'])->name('inbounds.matching');
+            Route::post('inbounds/approve-matching', [InboundsController::class, 'approveMatching'])->name('inbounds.approve-matching');
             Route::resource('inbounds', InboundsController::class)->only(['index', 'edit', 'update']);
+            Route::get('outbounds/matching', [\App\Http\Controllers\ManifestAuthorization\OutboundsController::class, 'matching'])->name('outbounds.matching');
+            Route::post('outbounds/approve-matching', [\App\Http\Controllers\ManifestAuthorization\OutboundsController::class, 'approveMatching'])->name('outbounds.approve-matching');
             Route::resource('outbounds', \App\Http\Controllers\ManifestAuthorization\OutboundsController::class)->only(['index', 'edit', 'update']);
         });
 

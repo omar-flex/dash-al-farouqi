@@ -487,5 +487,15 @@
     "You won't be able to revert this!": "لن تتمكن من التراجع عن ذلك!",
     "Your File has been removed": "تم حذف الملف",
     "Your item has been removed": "تم حذف العنصر",
-    "Your Social Campaigns": "حملاتك الاجتماعية"
+    "Your Social Campaigns": "حملاتك الاجتماعية",
+    "Defaults to the date the goods entered the warehouse.": "افتراضياً تاريخ إدخال البضاعة للمستودع.",
+    "Approve matching": "اعتماد المتطابقة",
+    "Approve every waiting record whose manifest figures equal the system figures": "اعتماد كل المعاملات المنتظرة التي تتساوى فيها أرقام البيان مع أرقام النظام",
+    "Approve matching manifests?": "اعتماد البيانات المتطابقة؟",
+    ":matching of :waiting waiting inbounds have manifest figures equal to the system figures. Approve them all? The invoicing date will be the warehouse entry date unless one was already entered.": ":matching من أصل :waiting بيان إدخال بانتظار الاعتماد أرقامها مطابقة لأرقام النظام. هل تريد اعتمادها كلها؟ سيكون تاريخ الفوترة هو تاريخ إدخال البضاعة للمستودع إلا إذا كان مُدخلاً مسبقاً.",
+    ":matching of :waiting waiting outbounds have manifest figures equal to the system figures. Approve them all?": ":matching من أصل :waiting بيان إخراج بانتظار الاعتماد أرقامها مطابقة لأرقام النظام. هل تريد اعتمادها كلها؟",
+    "No waiting record has manifest figures equal to the system figures.": "لا توجد معاملة بانتظار الاعتماد أرقامها مطابقة لأرقام النظام.",
+    "Approving...": "جارٍ الاعتماد...",
+    ":approved inbound(s) approved. :waiting still waiting for review.": "تم اعتماد :approved بيان إدخال. بقي :waiting بانتظار المراجعة.",
+    ":approved outbound(s) approved. :waiting still waiting for review.": "تم اعتماد :approved بيان إخراج. بقي :waiting بانتظار المراجعة."
 }

@@ -88,10 +88,16 @@
     </div>
     <div class="row">
         <div class="col-md-3 mb-3">
+            @php
+                // Defaults to the date the goods entered the warehouse.
+                $invoicingDate = $inbound->invoicing_date ?: $inbound->date;
+            @endphp
             <label class="required fw-semibold mb-2"> {{ __('Invoicing Date') }} </label>
             <input type="date" name="invoicing_date"
                    class="form-control form-control-solid-bg mb-2"
-                   placeholder="{{ __('Date') }}">
+                   placeholder="{{ __('Date') }}"
+                   value="{{ $invoicingDate ? \Illuminate\Support\Carbon::parse($invoicingDate)->format('Y-m-d') : '' }}">
+            <div class="form-text">{{ __('Defaults to the date the goods entered the warehouse.') }}</div>
         </div>
     </div>
     <div class="row">

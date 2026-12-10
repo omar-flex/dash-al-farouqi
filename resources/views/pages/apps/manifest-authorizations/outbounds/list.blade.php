@@ -19,7 +19,11 @@
                 </div>
             </div>
             <div class="card-toolbar min-w-900px">
-                <div class="d-flex justify-content-end gap-3 w-100" data-kt-user-table-toolbar="base">
+                <div class="d-flex justify-content-end align-items-start gap-3 w-100" data-kt-user-table-toolbar="base">
+                    <button type="button" class="btn btn-light-success btn-sm text-nowrap" id="approve_matching_btn"
+                            title="{{ __('Approve every waiting record whose manifest figures equal the system figures') }}">
+                        {{ __('Approve matching') }}
+                    </button>
                     <div class="w-25">
                         <select class="form-select form-select-solid form-select-sm mb-2 " id="customer_filter"
                                 data-control="select2" data-placeholder="{{ __('Select an Customer') }}" data-allow-clear="true">
@@ -44,6 +48,7 @@
 
     @push('scripts')
         {{ $dataTable->scripts() }}
+        @include('pages.apps.manifest-authorizations.partials.approve-matching-script')
         <script>
             $(document).on('click', '.edit_btn', function () {
                 let id = $(this).attr('id');

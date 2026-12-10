@@ -12,6 +12,8 @@ use App\Models\Outbound;
 use App\Models\OutboundStatus;
 use App\Models\Warehouse;
 use App\Services\Inventory\OutboundInventoryService;
+use App\Services\ManifestAuthorization\MatchingManifestApproval;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
@@ -91,5 +93,35 @@ use Illuminate\Validation\ValidationException;
         }
 
         return response()->json(['message' => __('Modified successfully'), 'status' => 200]);
+    }
+
+    /** How many waiting outbounds (for the selected customer) have matching figures. */
+    public function matching(Request $request, MatchingManifestApproval $approval): JsonResponse
+    {
+        return response()->json($approval->outboundCounts($this->customerFilter($request)));
+    }
+
+    /** Approve every waiting outbound whose manifest figures equal the system figures. */
+    public function approveMatching(Request $request, MatchingManifestApproval $approval): JsonResponse
+    {
+        $customerId = $this->customerFilter($request);
+        $approved = $approval->approveOutbounds($customerId);
+        $waiting = $approval->outboundCounts($customerId)['waiting'];
+
+        return response()->json([
+            'approved' => $approved,
+            'waiting' => $waiting,
+            'message' => __(':approved outbound(s) approved. :waiting still waiting for review.', [
+                'approved' => $approved,
+                'waiting' => $waiting,
+            ]),
+        ]);
+    }
+
+    private function customerFilter(Request $request): ?int
+    {
+        $customerId = $request->validate(['customer_id' => ['nullable', 'integer']])['customer_id'] ?? null;
+
+        return $customerId ? (int) $customerId : null;
     }
 }

@@ -13,6 +13,9 @@ use App\Models\EnterRequest;
 use App\Models\EnterRequestFile;
 use App\Models\EnterRequestStatus;
 use App\Models\Warehouse;
+use App\Services\ManifestAuthorization\MatchingManifestApproval;
+use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\ValidationException;
@@ -101,13 +104,22 @@ use Illuminate\Validation\ValidationException;
                 return $paths;
             }
 
+            $invoicingDate = $lockedInbound->invoicing_date;
+            if ($request->button_clicked === 'btn-approval') {
+                // The invoicing date defaults to the date the goods entered the warehouse.
+                $invoicingDate = $request->invoicing_date ?: ($lockedInbound->invoicing_date ?: $lockedInbound->date);
+                if (! $invoicingDate) {
+                    throw ValidationException::withMessages([
+                        'invoicing_date' => __('validation.required', ['attribute' => __('Invoicing Date')]),
+                    ]);
+                }
+            }
+
             $lockedInbound->update([
                 'status_id' => $request->button_clicked === 'btn-revision'
                     ? EnterRequestStatus::NEED_REVISION
                     : EnterRequestStatus::APPROVED,
-                'invoicing_date' => $request->button_clicked === 'btn-approval'
-                    ? $request->invoicing_date
-                    : $lockedInbound->invoicing_date,
+                'invoicing_date' => $invoicingDate,
             ]);
 
             return [];
@@ -118,5 +130,35 @@ use Illuminate\Validation\ValidationException;
         }
 
         return response()->json(['message' => __('Modified successfully'), 'status' => 200]);
+    }
+
+    /** How many waiting inbounds (for the selected customer) have matching figures. */
+    public function matching(Request $request, MatchingManifestApproval $approval): JsonResponse
+    {
+        return response()->json($approval->inboundCounts($this->customerFilter($request)));
+    }
+
+    /** Approve every waiting inbound whose manifest figures equal the system figures. */
+    public function approveMatching(Request $request, MatchingManifestApproval $approval): JsonResponse
+    {
+        $customerId = $this->customerFilter($request);
+        $approved = $approval->approveInbounds($customerId);
+        $waiting = $approval->inboundCounts($customerId)['waiting'];
+
+        return response()->json([
+            'approved' => $approved,
+            'waiting' => $waiting,
+            'message' => __(':approved inbound(s) approved. :waiting still waiting for review.', [
+                'approved' => $approved,
+                'waiting' => $waiting,
+            ]),
+        ]);
+    }
+
+    private function customerFilter(Request $request): ?int
+    {
+        $customerId = $request->validate(['customer_id' => ['nullable', 'integer']])['customer_id'] ?? null;
+
+        return $customerId ? (int) $customerId : null;
     }
 }
